@@ -174,20 +174,8 @@ body.fs .fs-exit{display:block}
 }
 </style>
 </head>
-<body>
-<button class="fs-exit mono" id="fsExit" aria-label="Exit full screen">EXIT ✕</button>
+<body class="fs">
 <div class="stage">
-  <div class="controls mono">
-    <span class="ttl">RISK PROFILE · ROUNDED</span>
-    <div class="ctl-r">
-      <div class="seg" role="group" aria-label="Theme">
-        <button class="mono" data-t="light">LIGHT</button>
-        <button class="mono" data-t="dark">DARK</button>
-      </div>
-      <button class="restart mono" id="restart">RESTART</button>
-      <button class="restart mono" id="fsBtn">FULL SCREEN</button>
-    </div>
-  </div>
   <div class="holder"><div class="phone-wrap"><div class="phone" id="phone">
     <div class="grid" style="left:19px"></div><div class="grid" style="left:369px"></div>
     <p class="abs time">9:41</p><div class="abs batt"></div>
@@ -205,31 +193,20 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- theme ---------- */
 function setTheme(t){root.dataset.theme=t;try{localStorage.setItem('rq-theme',t)}catch(e){}
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));}
-let saved=null;try{saved=localStorage.getItem('rq-theme')}catch(e){}
-setTheme(saved||'light');
-document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
-addEventListener('keydown',e=>{if(e.key==='t'&&!e.metaKey&&!e.ctrlKey)setTheme(root.dataset.theme==='light'?'dark':'light')});
+setTheme('light');
 
 /* ---------- fit to viewport ---------- */
 function fit(){const fs=document.body.classList.contains('fs'),w=innerWidth,h=innerHeight-(fs?0:56),mobile=w<520;
   const s=mobile||fs?Math.min(w/390,h/844):Math.min(1,(h-24)/844,(w-32)/390);
-  root.style.setProperty('--s',s);phone.classList.toggle('full',mobile);}
+  root.style.setProperty('--s',s);}
 addEventListener('resize',fit);fit();
 
-/* ---------- full screen ---------- */
-function setFS(on){
-  document.body.classList.toggle('fs',on);fit();
-  const d=document,el=d.documentElement;
-  try{
-    if(on&&!d.fullscreenElement&&!d.webkitFullscreenElement)(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el)?.catch?.(()=>{});
-    if(!on&&(d.fullscreenElement||d.webkitFullscreenElement))(d.exitFullscreen||d.webkitExitFullscreen).call(d)?.catch?.(()=>{});
-  }catch(e){}
-}
-$('#fsBtn').onclick=()=>setFS(true);
-$('#fsExit').onclick=()=>setFS(false);
-['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{
-  if(!document.fullscreenElement&&!document.webkitFullscreenElement&&document.body.classList.contains('fs'))setFS(false)}));
-addEventListener('keydown',e=>{if(e.key==='f'&&!e.metaKey&&!e.ctrlKey)setFS(!document.body.classList.contains('fs'))});
+/* ---------- full screen (always) ---------- */
+phone.classList.add('full');
+function setFS(){}
+// on Android/desktop, the first tap also asks the browser for true full screen (iOS ignores this)
+addEventListener('pointerdown',()=>{const el=document.documentElement;
+  try{if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().catch(()=>{})}catch(e){}},{once:true});
 
 /* ---------- helpers ---------- */
 const ic = (n,dark=true) => `<span class="ic"><img class="l" src="assets/${n}.svg" alt="">${dark?`<img class="d" src="assets/dark/${n}.svg" alt="">`:''}</span>`;
@@ -272,7 +249,6 @@ function go(name,arg){
   if(!screen.innerHTML||reduced){render();return}
   screen.classList.add('leaving');setTimeout(render,180);
 }
-$('#restart').onclick=()=>{answers=[];go('intro')};
 
 /* ---------- intro ---------- */
 function spectrumSVG(){
@@ -447,8 +423,6 @@ screen.addEventListener('animationend',e=>{if(e.animationName==='rise')e.target.
 
 /* deep links: #q1–#q4, #result, #dark/#light */
 const h=location.hash.slice(1).split('&');
-h.forEach(p=>{if(p==='dark'||p==='light')setTheme(p);if(p==='full')setFS(true)});
-if(innerWidth<520&&!h.includes('frame'))setFS(true); // phones open full screen
 const qm=h.find(p=>/^q[1-4]$/.test(p));
 if(qm)go('question',+qm[1]-1);else if(h.includes('result'))go('result');else go('intro');
 })();
