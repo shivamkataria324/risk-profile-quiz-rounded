@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risk Profile Quiz · Rounded prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#aa761d;--red:#c8362f;--ease:cubic-bezier(.2,.7,.2,1);--s:1}
+[data-theme=light]{--bg:#f7f4ee;--surface:#fff;--ink:#081431;--ink-rgb:8,20,49;--page:#e6e2d9;--btn-bg:#081431;--btn-fg:#f7f4ee}
+[data-theme=dark]{--bg:#050a18;--surface:#0b1430;--ink:#eef0f6;--ink-rgb:238,240,246;--page:#010309;--btn-bg:#aa761d;--btn-fg:#081431}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--page);font-family:Rubik,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden;transition:background .4s var(--ease)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
+[data-theme=light] .ic .d,[data-theme=dark] .ic .l{display:none}
+.ic{display:block;position:relative;flex:none}
+.ic img{display:block;width:100%;height:100%}
+
+/* stage + controls */
+.stage{height:100%;display:flex;flex-direction:column;align-items:center}
+.controls{height:56px;flex:none;width:min(100%,560px);display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px;font-size:10px;letter-spacing:.6px;color:rgba(var(--ink-rgb),.55)}
+.controls .ttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;border:1px solid rgba(var(--ink-rgb),.14);border-radius:999px;padding:2px;background:rgba(var(--ink-rgb),.03)}
+.seg button{padding:6px 11px;border-radius:999px;font-size:10px;letter-spacing:.6px;color:rgba(var(--ink-rgb),.55);transition:background .25s var(--ease),color .25s}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl-r{display:flex;gap:8px;align-items:center}
+.restart{padding:7px 11px;border:1px solid rgba(var(--ink-rgb),.14);border-radius:999px;font-size:10px;letter-spacing:.6px;color:rgba(var(--ink-rgb),.55)}
+.restart:hover,.seg button:hover{color:var(--ink)}
+.holder{flex:1;width:100%;display:flex;align-items:flex-start;justify-content:center;min-height:0}
+.phone-wrap{width:calc(390px*var(--s));height:calc(844px*var(--s));flex:none}
+.phone{width:390px;height:844px;transform:scale(var(--s));transform-origin:0 0;position:relative;overflow:hidden;border-radius:44px;background:var(--bg);border:1px solid rgba(var(--ink-rgb),.12);box-shadow:0 30px 80px -30px rgba(8,20,49,.35);transition:background .4s var(--ease),border-color .4s}
+.phone.full{border-radius:0;border:0;box-shadow:none}
+.abs{position:absolute}
+.grid{position:absolute;top:-1px;width:1px;height:844px;background:rgba(var(--ink-rgb),.05)}
+.time{left:27px;top:15px;font-weight:500;font-size:15px}
+.batt{left:335px;top:19px;width:26px;height:12px;border-radius:3px;background:var(--ink)}
+#screen{position:absolute;inset:0}
+#screen.leaving{opacity:0;transform:translateY(-6px);transition:opacity .18s ease,transform .18s ease}
+
+/* entrance */
+.in{opacity:0;animation:rise .6s var(--ease) forwards;animation-delay:calc(var(--base,0ms) + var(--i,0)*55ms)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fade{opacity:0;animation:fadeIn .9s ease forwards;animation-delay:var(--base,0ms)}
+@keyframes fadeIn{to{opacity:1}}
+
+/* header */
+.lead{left:19px;top:51px;width:40px;height:40px;border-radius:10px;background:var(--surface);border:1px solid rgba(var(--ink-rgb),.1);display:flex;align-items:center;justify-content:center;transition:transform .2s var(--ease),border-color .2s}
+.lead:hover{border-color:rgba(var(--ink-rgb),.22)}
+.lead:active{transform:scale(.94)}
+.lead:hover .ic{transform:translateX(-2px)}
+.lead .ic{width:24px;height:24px;transition:transform .25s var(--ease)}
+.hdr{top:65px;left:0;width:390px;text-align:center;font-size:10px;letter-spacing:.6px;color:rgba(var(--ink-rgb),.55)}
+.count{top:65px;right:21px;font-size:10px;letter-spacing:.6px;color:var(--ink)}
+.prog{left:19px;top:105px;display:flex;gap:4px}
+.prog i{display:block;width:84.5px;height:3px;background:rgba(var(--ink-rgb),.12);position:relative;overflow:hidden}
+.prog i::after{content:"";position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+.prog i.on::after{transform:scaleX(1)}
+
+/* question */
+.qcol{left:19px;width:350px;display:flex;flex-direction:column}
+.qlabel{margin-left:4px;font-size:10px;letter-spacing:.6px;color:rgba(var(--ink-rgb),.6);white-space:pre}
+.qlabel b{font-weight:500;color:var(--gold)}
+.qtitle{margin:9px 0 0 4px;width:340px;font-weight:500;font-size:26px;line-height:1.14;letter-spacing:-.52px}
+.qtitle.sm{font-size:24px;letter-spacing:-.48px}
+.qtitle span{font-weight:400;color:rgba(var(--ink-rgb),.5)}
+.opts{margin-top:25px;display:flex;flex-direction:column;gap:10px}
+.opt{position:relative;height:64px;width:350px;display:flex;align-items:center;gap:14px;padding:0 18px;border-radius:18px;background:var(--surface);border:1px solid rgba(var(--ink-rgb),.08);text-align:left;transition:background-color .25s var(--ease),border-color .25s var(--ease),box-shadow .25s var(--ease),transform .18s var(--ease)}
+.opt:hover{border-color:rgba(var(--ink-rgb),.18)}
+.opt:active{transform:scale(.985);background-image:linear-gradient(rgba(var(--ink-rgb),.07),rgba(var(--ink-rgb),.07));border-color:rgba(var(--ink-rgb),.18)}
+.opt:active .radio{border-color:rgba(var(--ink-rgb),.4)}
+.tile{width:40px;height:40px;border-radius:20px;background:rgba(var(--ink-rgb),.06);display:flex;align-items:center;justify-content:center;flex:none;transition:background-color .3s var(--ease)}
+.tile .ic{width:22px;height:22px}
+.opt p{flex:1;font-size:16px;line-height:normal}
+.radio{width:22px;height:22px;border-radius:11px;border:1.5px dashed rgba(var(--ink-rgb),.25);flex:none;position:relative;transition:border-color .2s}
+.radio img{position:absolute;inset:-1.5px;width:22px;height:22px;opacity:0;transform:scale(.4);transition:opacity .25s var(--ease),transform .4s cubic-bezier(.3,1.5,.5,1)}
+.grip{position:absolute;left:5.5px;top:20.5px;display:flex;flex-direction:column;gap:4px}
+.grip img{width:4px;height:4px;display:block;opacity:0;transform:translateX(-3px);transition:opacity .25s,transform .3s var(--ease)}
+.opt.sel{background-image:linear-gradient(rgba(170,118,29,.13),rgba(170,118,29,.13));border-color:var(--gold);box-shadow:inset 0 0 0 .5px var(--gold)}
+.opt.sel p{font-weight:500}
+.opt.sel .tile{background:var(--gold)}
+.opt.sel .tile .ic .d{display:none}.opt.sel .tile .ic .l{display:block}
+.opt.sel .radio{border-color:transparent}
+.opt.sel .radio img{opacity:1;transform:none}
+.opt.sel .grip img{opacity:1;transform:none}
+.opt.sel .grip img:nth-child(2){transition-delay:50ms}.opt.sel .grip img:nth-child(3){transition-delay:100ms}
+.hint{left:0;width:390px;top:797px;text-align:center;font-size:9px;letter-spacing:.54px;color:rgba(var(--ink-rgb),.4)}
+
+/* buttons */
+.btn{left:19px;width:350px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 22px;font-weight:500;font-size:16px;transition:transform .18s var(--ease),filter .2s}
+.btn .ic{width:24px;height:24px;transition:transform .3s var(--ease)}
+.btn:hover .ic{transform:translateX(3px)}
+.btn:active{transform:scale(.985)}
+.btn.p{background:var(--btn-bg);color:var(--btn-fg)}
+.btn.p:hover{filter:brightness(1.08)}
+.btn.s{background:var(--surface);border:1px solid rgba(var(--ink-rgb),.14);color:var(--ink)}
+
+/* intro */
+.brand i{position:absolute;width:8px;height:8px;border-radius:4px;background:var(--gold)}
+.card{background:var(--surface);border:1px solid rgba(var(--ink-rgb),.1);border-radius:16px;overflow:hidden;transition:background .4s var(--ease)}
+.spec>svg{position:absolute;left:-1px;top:-1px;overflow:visible}
+.spec circle{opacity:0;animation:fadeIn .5s ease forwards;animation-delay:var(--d)}
+.spec .needle circle{animation-name:needleIn;animation-duration:.45s;transform-box:fill-box;transform-origin:center}
+@keyframes needleIn{from{opacity:0;transform:translateY(4px) scale(.6)}to{opacity:1;transform:none}}
+.zl{font-family:'IBM Plex Mono';font-weight:600;font-size:14px;color:rgba(var(--ink-rgb),.8)}
+.lg{display:flex;gap:6px;align-items:center;top:235px;font-size:8px;letter-spacing:.48px;color:rgba(var(--ink-rgb),.6)}
+.lg svg{display:block}
+.brk{position:absolute;background:rgba(var(--ink-rgb),.35)}
+.metrics{left:19px;top:536px;width:350px;height:82px}
+.metrics .n{position:absolute;top:9px;font-family:'IBM Plex Mono';font-weight:600;font-size:30px}
+.metrics .l{position:absolute;top:57px;font-size:9px;letter-spacing:.54px;color:rgba(var(--ink-rgb),.55)}
+.metrics .v{position:absolute;top:-1px;width:1px;height:82px;background:rgba(var(--ink-rgb),.1)}
+
+/* market-drop chart */
+.chart{left:19px;top:125px;width:350px;height:180px;overflow:hidden}
+.chart .cap{position:absolute;left:4px;top:2px;font-size:9px;color:rgba(var(--ink-rgb),.5);z-index:2}
+.cam{position:absolute;inset:0;transform-origin:350px 14px;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.chart.zoom .cam{transform:scale(1.42)}
+.chart.settle .cam{transition-duration:.8s}
+.cam svg{position:absolute;inset:0;overflow:visible}
+.cam circle{opacity:0;transition:opacity .35s ease var(--d,0ms),fill .35s ease var(--rd,0ms)}
+.cg,.cr{fill:var(--gold)}
+.ci{fill:var(--ink)}
+.chart.on circle.f{opacity:1}
+.chart.guide circle.ci{opacity:1}
+.chart.red circle.cr{fill:var(--red)}
+.cam circle.pl{transform-box:fill-box;transform-origin:center}
+.chart.pulse circle.pl{opacity:1;animation:pulse 1s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--pd)}
+@keyframes pulse{from{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1.25)}to{opacity:1;transform:scale(1)}}
+.drop{position:absolute;left:289px;top:5.93px;font-family:'IBM Plex Mono';font-weight:600;font-size:22px;color:var(--red);opacity:0;transform:translateY(-3px);transition:opacity .3s,transform .4s var(--ease)}
+.chart.guide .drop{opacity:1;transform:none}
+
+/* result */
+.half{left:189px;top:-1px;width:200px;height:220px}
+.rtitle{left:21px;top:141px;font-weight:500;font-size:54px;letter-spacing:-2.16px;line-height:normal;white-space:nowrap}
+.chip{left:23px;top:221px;display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:6px;background:rgba(170,118,29,.14);border:1px solid rgba(170,118,29,.7);font-size:9px;letter-spacing:.54px;color:var(--gold)}
+.chip i{width:6px;height:6px;border-radius:3px;background:var(--gold)}
+.rdesc{left:23px;top:265px;width:342px;font-size:15px;line-height:1.14;letter-spacing:-.3px;color:rgba(var(--ink-rgb),.7)}
+.zrow i{position:absolute;top:338px;width:8px;height:8px;border-radius:4px;background:rgba(var(--ink-rgb),.14);transition:background-color .35s ease var(--d)}
+.zrow i.on{background:var(--gold)}
+.zrow span{position:absolute;white-space:nowrap;top:353px;font-size:8px;letter-spacing:.48px;color:rgba(var(--ink-rgb),.4)}
+.zrow span.on{color:var(--ink)}
+.mix{left:19px;top:382px;width:350px;height:240px}
+.mix .tex{position:absolute;left:-1px;top:-1px;width:350px;height:240px}
+.mix .cap{position:absolute;top:15px;font-size:9px;letter-spacing:.54px}
+.mix .rule{position:absolute;left:-1px;top:39px;width:350px;height:1px;background:rgba(var(--ink-rgb),.08)}
+.waffle{position:absolute;left:17px;top:55px;width:167px;height:167px}
+.waffle i{position:absolute;width:14px;height:14px;border-radius:7px;opacity:0;transform:scale(.5);animation:cell .45s var(--ease) forwards;animation-delay:var(--d)}
+@keyframes cell{to{opacity:1;transform:none}}
+.w-e{background:var(--gold)}.w-d{background:rgba(var(--ink-rgb),.3)}.w-g{border:1px solid rgba(var(--ink-rgb),.5)}
+.leg i{position:absolute;left:211px;width:10px;height:10px;border-radius:5px}
+.leg b{position:absolute;left:229px;font-family:'IBM Plex Mono';font-weight:600;font-size:28px;line-height:normal}
+.leg span{position:absolute;left:231px;font-size:13px;color:rgba(var(--ink-rgb),.55)}
+.toast{left:50%;bottom:28px;transform:translate(-50%,8px);padding:8px 12px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:9px;letter-spacing:.54px;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease);white-space:nowrap;z-index:5}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important;transition-delay:0ms!important}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="controls mono">
+    <span class="ttl">RISK PROFILE · ROUNDED</span>
+    <div class="ctl-r">
+      <div class="seg" role="group" aria-label="Theme">
+        <button class="mono" data-t="light">LIGHT</button>
+        <button class="mono" data-t="dark">DARK</button>
+      </div>
+      <button class="restart mono" id="restart">RESTART</button>
+    </div>
+  </div>
+  <div class="holder"><div class="phone-wrap"><div class="phone" id="phone">
+    <div class="grid" style="left:19px"></div><div class="grid" style="left:369px"></div>
+    <p class="abs time">9:41</p><div class="abs batt"></div>
+    <div id="screen"></div>
+    <div class="abs toast mono" id="toast">END OF PROTOTYPE · TAP RETAKE TO GO AGAIN</div>
+  </div></div></div>
+</div>
+<script src="chart-data.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const root = document.documentElement, phone = $('#phone'), screen = $('#screen');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- theme ---------- */
+function setTheme(t){root.dataset.theme=t;try{localStorage.setItem('rq-theme',t)}catch(e){}
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));}
+let saved=null;try{saved=localStorage.getItem('rq-theme')}catch(e){}
+setTheme(saved||'light');
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
+addEventListener('keydown',e=>{if(e.key==='t'&&!e.metaKey&&!e.ctrlKey)setTheme(root.dataset.theme==='light'?'dark':'light')});
+
+/* ---------- fit to viewport ---------- */
+function fit(){const w=innerWidth,h=innerHeight-56,mobile=w<520;
+  const s=mobile?Math.min(w/390,h/844):Math.min(1,(h-24)/844,(w-32)/390);
+  root.style.setProperty('--s',s);phone.classList.toggle('full',mobile);}
+addEventListener('resize',fit);fit();
+
+/* ---------- helpers ---------- */
+const ic = (n,dark=true) => `<span class="ic"><img class="l" src="assets/${n}.svg" alt="">${dark?`<img class="d" src="assets/dark/${n}.svg" alt="">`:''}</span>`;
+const arrowP = `<span class="ic"><img class="l" src="assets/arrow-light.svg" alt=""><img class="d" src="assets/arrow-dark.svg" alt=""></span>`;
+const arrowS = `<span class="ic"><img class="l" src="assets/arrow-dark.svg" alt=""><img class="d" src="assets/arrow-light.svg" alt=""></span>`;
+const pad = n => String(n).padStart(2,'0');
+function countUp(el,to,ms,fmt=v=>v,delay=0){
+  if(reduced){el.textContent=fmt(to);return}
+  el.textContent=fmt(0);
+  setTimeout(()=>{const t0=performance.now();
+    const step=t=>{const p=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(to*e));if(p<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step)},delay);
+}
+let timers=[];const later=(fn,ms)=>timers.push(setTimeout(fn,reduced?0:ms));
+
+/* ---------- content ---------- */
+const QS=[
+ {label:'GOAL',title:'What is your main goal for this money?',hint:'TAP TO SELECT — ADVANCES AUTOMATICALLY',
+  opts:[['ic-shield','Keep my savings safe'],['ic-coins','Earn a steady income'],['ic-scale','Balance safety and growth'],['ic-growth','Grow my wealth over time']]},
+ {label:'TIME HORIZON',title:'When will you need this money?',sub:' The longer you can stay invested, the more ups and downs you can ride out.',hint:'TAP TO SELECT — ADVANCES AUTOMATICALLY',
+  opts:[['ic-hourglass','Within 1 year'],['ic-calendar','1 – 3 years'],['ic-sprout','3 – 7 years'],['ic-tree','More than 7 years']]},
+ {label:'MARKET DROP',title:'If your investment fell 20% in a month, what would you do?',chart:true,
+  opts:[['ic-sell-all','Sell everything'],['ic-umbrella','Sell some of it'],['ic-hourglass','Wait for it to recover'],['ic-growth','Invest more']]},
+ {label:'KNOWLEDGE',title:'How would you describe your investing knowledge?',hint:'TAP TO SEE YOUR PROFILE',
+  opts:[['ic-sprout',"I'm just starting out"],['ic-book','I know the basics'],['ic-expert',"I'm an experienced investor"]]},
+];
+const PROFILES=[
+ {name:'Conservative',level:'LOW',desc:'You prefer protecting what you have, even if it means slower, steadier returns.',mix:[20,70,10]},
+ {name:'Balanced',level:'MEDIUM',desc:"You're comfortable with some ups and downs in return for steady growth over time.",mix:[50,40,10]},
+ {name:'Aggressive',level:'HIGH',desc:"You're ready to ride big swings for the chance of stronger long-term growth.",mix:[75,20,5]},
+];
+let answers=[];
+
+/* ---------- navigation ---------- */
+let current=null;
+function go(name,arg){
+  timers.forEach(clearTimeout);timers=[];
+  const render=()=>{screen.className='';screen.innerHTML='';
+    ({intro,question,result})[name](arg);current=[name,arg];};
+  if(!screen.innerHTML||reduced){render();return}
+  screen.classList.add('leaving');setTimeout(render,180);
+}
+$('#restart').onclick=()=>{answers=[];go('intro')};
+
+/* ---------- intro ---------- */
+function spectrumSVG(){
+  const R=[56,69,82,95,108,121,134],n13=[5,6,7,9,10,11,12];
+  const a1=[.24,.23,.23,.22,.21,.20,.20],a2=[.45,.44,.42,.41,.39,.38,.37],a3=[.75,.73,.70,.68,.66,.63,.61];
+  const z2=[[4,108],[6,113.7],[6,109.6],[8,113.3],[9,114],[9,111.2],[11,113.7]];
+  const rad=d=>d*Math.PI/180,C=(cx,cy,r,o,d,fill='var(--ink)')=>`<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${r}" fill="${fill}" fill-opacity="${o}" style="--d:${d}ms"/>`;
+  let s='';
+  R.forEach((r,k)=>{const n=n13[k];
+    for(let i=0;i<n;i++){const t=i/(n-1);
+      s+=C(175+r*Math.cos(rad(180-48*t)),192-r*Math.sin(rad(180-48*t)),2,a1[k],150+k*40+i*10);
+      s+=C(175+r*Math.cos(rad(48*t)),192-r*Math.sin(rad(48*t)),3,a3[k],650+k*40+(n-i)*10);}
+    const [m,a0]=z2[k];
+    for(let i=0;i<m;i++){const a=a0-(2*a0-180)*i/(m-1);s+=C(175+r*Math.cos(rad(a)),192-r*Math.sin(rad(a)),2.5,a2[k],400+k*40+i*10);}
+  });
+  for(let i=0;i<15;i++){s+=C(151-3.5*i,150.43-6.06*i,1,.35,900+i*18);s+=C(199+3.5*i,150.43-6.06*i,1,.35,900+i*18);}
+  const na=[1,.96,.92,.88,.83,.79,.75,.71,.67,.63,.58];
+  let nd=C(175,192,7,1,1050,'var(--gold)');
+  na.forEach((o,k)=>nd+=C(175,192-10*k,3,o,1100+k*45,'var(--gold)'));
+  return `<svg width="350" height="276" viewBox="0 0 350 276">${s}<g class="needle">${nd}</g></svg>`;
+}
+const legDots=(r,o,y=4)=>`<svg width="24" height="8">${[0,8,16].map(x=>`<circle cx="${x+3}" cy="${y}" r="${r}" fill="var(--ink)" fill-opacity="${o}"/>`).join('')}</svg>`;
+function intro(){
+  screen.innerHTML=`
+  <div class="abs brand in" style="left:0;top:0;--i:0">
+    <i style="left:23px;top:59px"></i><i style="left:33px;top:59px"></i><i style="left:23px;top:69px"></i><i style="left:33px;top:69px;opacity:.3"></i>
+  </div>
+  <p class="abs in" style="left:51px;top:59px;font-weight:500;font-size:17px;--i:0">Meridian</p>
+  <p class="abs mono in" style="left:246px;top:64px;font-size:9px;letter-spacing:.54px;color:rgba(var(--ink-rgb),.5);--i:1">RISK PROFILE · ${root.dataset.theme==='dark'?'DARK':'LIGHT'}</p>
+  <div class="abs card spec in" style="left:19px;top:103px;width:350px;height:276px;--i:1">
+    ${spectrumSVG()}
+    <p class="abs zl fade" style="left:33.86px;top:106.5px;--base:500ms">01</p>
+    <p class="abs zl fade" style="left:164px;top:30.5px;--base:700ms">02</p>
+    <p class="abs zl fade" style="left:295.64px;top:106.5px;--base:900ms">03</p>
+    <div class="abs lg mono" style="left:18.5px">${legDots(2,.24)}CONSERVATIVE</div>
+    <div class="abs lg mono" style="left:141px;color:rgba(var(--ink-rgb),.9)">${legDots(2.5,.45)}BALANCED</div>
+    <div class="abs lg mono" style="left:247.5px">${legDots(3,.75)}AGGRESSIVE</div>
+    <p class="abs mono" style="left:21px;top:17px;font-size:9px;letter-spacing:.54px;color:rgba(var(--ink-rgb),.7)">[ RISK SPECTRUM ]</p>
+    <p class="abs mono" style="left:285px;top:17px;font-size:9px;letter-spacing:.54px;color:var(--gold)">3 MODES</p>
+    <i class="brk" style="left:9px;top:9px;width:10px;height:1px"></i><i class="brk" style="left:9px;top:9px;width:1px;height:10px"></i>
+    <i class="brk" style="left:329px;top:9px;width:10px;height:1px"></i><i class="brk" style="left:338px;top:9px;width:1px;height:10px"></i>
+    <i class="brk" style="left:9px;top:264px;width:10px;height:1px"></i><i class="brk" style="left:9px;top:255px;width:1px;height:10px"></i>
+    <i class="brk" style="left:329px;top:264px;width:10px;height:1px"></i><i class="brk" style="left:338px;top:255px;width:1px;height:10px"></i>
+  </div>
+  <div class="abs in" style="left:23px;top:399px;width:340px;--i:3">
+    <h1 style="font-weight:500;font-size:30px;line-height:1.14;letter-spacing:-.52px;margin-bottom:10px">How comfortable are you with risk?</h1>
+    <p style="font-size:17px;line-height:1.14;letter-spacing:-.52px;color:rgba(var(--ink-rgb),.6)">Answer 4 quick questions and we'll suggest investments that suit you.</p>
+  </div>
+  <div class="abs card metrics in" style="--i:4">
+    <p class="n" style="left:17px" data-c="4">04</p><p class="l mono" style="left:19px">QUESTIONS</p>
+    <i class="v" style="left:116px"></i>
+    <p class="n" style="left:134px" data-c="2">02</p><p class="l mono" style="left:136px">MINUTES</p>
+    <i class="v" style="left:233px"></i>
+    <p class="n" style="left:251px" data-c="3">03</p><p class="l mono" style="left:253px">MODES</p>
+  </div>
+  <button class="abs btn p in" style="top:741px;--i:5" id="start"><span>Start</span>${arrowP}</button>
+  <p class="abs hint mono in" style="--i:6">NOT INVESTMENT ADVICE · ANSWERS STAY ON DEVICE</p>`;
+  screen.querySelectorAll('.metrics .n').forEach((el,i)=>countUp(el,+el.dataset.c,700,pad,450+i*90));
+  $('#start').onclick=()=>go('question',0);
+}
+
+/* ---------- question ---------- */
+function chartHTML(){
+  const D=window.CHART;
+  const cols=[...new Set(D.filter(d=>d[3]!=='i'&&d[2]<3).map(d=>d[0]))].sort((a,b)=>a-b);
+  const firstRed=cols.findIndex(x=>D.some(d=>d[0]===x&&d[3]==='r'));
+  const guide=D.filter(d=>d[3]==='i').sort((a,b)=>(a[1]<40?a[0]:400+a[1])-(b[1]<40?b[0]:400+b[1]));
+  let s='';
+  D.forEach(d=>{const [cx,cy,r,c,o]=d;
+    if(c==='i'){s+=`<circle class="ci" cx="${cx}" cy="${cy}" r="${r}" fill-opacity="${o}" style="--d:${guide.indexOf(d)*22}ms"/>`;return}
+    if(r>3){s+=`<circle class="cr pl" cx="${cx}" cy="${cy}" r="${r}" fill-opacity="${o}" style="--pd:${r>10?0:r>5?60:120}ms"/>`;return}
+    const ci=cols.indexOf(cx);
+    const top=Math.min(...D.filter(e=>e[0]===cx).map(e=>e[1]));
+    const row=Math.round((cy-top)/8.5);
+    const rd=c==='r'?(ci-firstRed)*30:0;
+    s+=`<circle class="f c${c}" cx="${cx}" cy="${cy}" r="${r}" fill-opacity="${o}" style="--d:${ci*(1150/cols.length)+row*14}ms;--rd:${rd}ms"/>`;
+  });
+  return `<div class="abs chart" id="chart"><p class="cap mono">PORTFOLIO VALUE · LAST 3 MONTHS</p>
+    <div class="cam"><svg viewBox="0 0 350 180" width="350" height="180">${s}</svg><p class="drop" id="drop">−0%</p></div></div>`;
+}
+function playChart(){
+  const c=$('#chart');
+  if(reduced){c.classList.add('on','guide','red','pulse');$('#drop').textContent='−20%';return}
+  requestAnimationFrame(()=>c.classList.add('on'));       // 0–1.2s  steady climb, the turn
+  later(()=>c.classList.add('zoom'),1200);                // 1.2–1.6 zoom in
+  later(()=>{c.classList.add('guide');countUp($('#drop'),20,420,v=>'−'+v+'%')},1600); // measure the fall
+  later(()=>c.classList.add('red'),2000);                 // gold turns red
+  later(()=>c.classList.add('pulse'),2300);               // end dot pulses once
+  later(()=>{c.classList.add('settle');c.classList.remove('zoom')},2450); // settle
+}
+function question(qi){
+  const q=QS[qi],base=q.chart?(reduced?0:2350):0,top=q.chart?331:135;
+  screen.innerHTML=`
+  <button class="abs lead" id="back" aria-label="Back">${ic('back')}</button>
+  <p class="abs hdr mono">RISK PROFILE</p>
+  <p class="abs count mono">${pad(qi+1)}/04</p>
+  <div class="abs prog">${[0,1,2,3].map(i=>`<i class="${i<qi?'on':''}"></i>`).join('')}</div>
+  ${q.chart?chartHTML():''}
+  <div class="abs qcol" style="top:${top}px">
+    <p class="qlabel mono in" style="--base:${base}ms;--i:0"><b>Q.${pad(qi+1)}</b>  —  ${q.label}</p>
+    <h2 class="qtitle in ${q.chart?'sm':''}" style="--base:${base}ms;--i:1">${q.title}${q.sub?`<span>${q.sub}</span>`:''}</h2>
+    <div class="opts" style="${q.chart?'margin-top:23px':''}">
+      ${q.opts.map(([icon,text],i)=>`
+      <button class="opt in ${answers[qi]===i?'sel':''}" data-i="${i}" style="--base:${base}ms;--i:${i+2}">
+        <span class="tile">${ic(icon)}</span><p>${text}</p>
+        <span class="radio"><img src="assets/radio-on.svg" alt=""></span>
+        <span class="grip"><img src="assets/grip-dot.svg" alt=""><img src="assets/grip-dot.svg" alt=""><img src="assets/grip-dot.svg" alt=""></span>
+      </button>`).join('')}
+    </div>
+  </div>
+  ${q.hint?`<p class="abs hint mono in" style="--base:${base}ms;--i:7">${q.hint}</p>`:''}`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>screen.querySelectorAll('.prog i')[qi].classList.add('on')));
+  if(q.chart)playChart();
+  $('#back').onclick=()=>qi?go('question',qi-1):go('intro');
+  let locked=false;
+  screen.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(locked)return;locked=true;
+    screen.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
+    b.classList.add('sel');answers[qi]=+b.dataset.i;
+    later(()=>qi<3?go('question',qi+1):go('result'),560);
+  });
+}
+
+/* ---------- result ---------- */
+function profileIndex(){
+  const score=(answers[0]??1)+(answers[1]??1)+(answers[2]??1)+(answers[3]??1); // 0..11
+  return score<=3?0:score<=7?1:2;
+}
+function result(){
+  const pi=profileIndex(),P=PROFILES[pi],[eq,debt,gold]=P.mix;
+  const zones=[[23,'01 CONSERVATIVE'],[137,'02 BALANCED'],[251,'03 AGGRESSIVE']];
+  let zr='';zones.forEach(([x,l],z)=>{for(let k=0;k<9;k++)zr+=`<i data-z="${z}" style="left:${x+k*11.5}px;--d:${k*45}ms"></i>`;zr+=`<span class="mono ${z===pi?'on':''}" style="left:${x}px">${l}</span>`});
+  let w='';for(let n=0;n<100;n++){const r=Math.floor(n/10),c=n%10,cls=n<eq?'w-e':n<eq+debt?'w-d':'w-g';
+    w+=`<i class="${cls}" style="left:${c*17}px;top:${r*17}px;--d:${700+n*7}ms"></i>`}
+  const fs=P.name.length>9?44:54;
+  screen.innerHTML=`
+  <div class="abs half fade" style="--base:150ms"><img src="assets/halftone-corner.svg" alt="" style="width:100%;height:100%;display:block"></div>
+  <button class="abs lead" id="close" aria-label="Close">${ic('close')}</button>
+  <p class="abs hdr mono">RESULT</p>
+  <p class="abs count mono">04/04</p>
+  <p class="abs mono in" style="left:23px;top:123px;font-size:10px;letter-spacing:.6px;color:rgba(var(--ink-rgb),.55);--i:0">YOUR RISK PROFILE</p>
+  <h1 class="abs rtitle in" style="--i:1;font-size:${fs}px;${fs<54?'top:'+(141+(54-fs)/2)+'px':''}">${P.name}</h1>
+  <div class="abs chip mono in" style="--i:2"><i></i>RISK LEVEL · ${P.level}</div>
+  <p class="abs rdesc in" style="--i:3">${P.desc}</p>
+  <div class="abs zrow in" style="left:0;top:0;--i:4">${zr}</div>
+  <div class="abs card mix in" style="--i:5">
+    <span class="tex ic"><img class="l" src="assets/dot-texture.svg" alt=""><img class="d" src="assets/dark/dot-texture.svg" alt=""></span>
+    <p class="cap mono" style="left:17px;color:rgba(var(--ink-rgb),.55)">SUGGESTED MIX</p>
+    <p class="cap mono" style="left:278px;color:rgba(var(--ink-rgb),.35)">100 UNITS</p>
+    <i class="rule"></i>
+    <div class="waffle">${w}</div>
+    <div class="leg">
+      <i class="w-e" style="top:69px"></i><b style="top:55px" data-c="${eq}">${eq}%</b><span style="top:89px">Equity</span>
+      <i class="w-d" style="top:127px"></i><b style="top:113px" data-c="${debt}">${debt}%</b><span style="top:147px">Debt</span>
+      <i class="w-g" style="top:185px"></i><b style="top:171px" data-c="${gold}">${gold}%</b><span style="top:205px">Gold</span>
+    </div>
+  </div>
+  <button class="abs btn p in" style="top:640px;--i:6" id="plan"><span>See recommended plan</span>${arrowP}</button>
+  <button class="abs btn s in" style="top:704px;--i:7" id="retake"><span>Retake quiz</span>${arrowS}</button>`;
+  screen.querySelectorAll('.leg b').forEach((el,i)=>countUp(el,+el.dataset.c,900,v=>v+'%',700+i*120));
+  later(()=>screen.querySelectorAll(`.zrow i[data-z="${pi}"]`).forEach(i=>i.classList.add('on')),450);
+  $('#close').onclick=()=>{answers=[];go('intro')};
+  $('#retake').onclick=()=>{answers=[];go('question',0)};
+  $('#plan').onclick=()=>{const t=$('#toast');t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)};
+}
+
+/* theme toggle updates the intro's mode label */
+new MutationObserver(()=>{if(current&&current[0]==='intro'){const p=[...screen.querySelectorAll('p')].find(p=>p.textContent.startsWith('RISK PROFILE ·'));if(p)p.textContent='RISK PROFILE · '+(root.dataset.theme==='dark'?'DARK':'LIGHT')}}).observe(root,{attributes:true,attributeFilter:['data-theme']});
+
+/* release entrance animations so hover/press transforms work afterwards */
+screen.addEventListener('animationend',e=>{if(e.animationName==='rise')e.target.classList.remove('in')});
+
+/* deep links: #q1–#q4, #result, #dark/#light */
+const h=location.hash.slice(1).split('&');
+h.forEach(p=>{if(p==='dark'||p==='light')setTheme(p)});
+const qm=h.find(p=>/^q[1-4]$/.test(p));
+if(qm)go('question',+qm[1]-1);else if(h.includes('result'))go('result');else go('intro');
+})();
+</script>
+</body>
+</html>
