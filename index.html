@@ -13,11 +13,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--gold:#aa761d;--red:#c8362f;--ease:cubic-bezier(.2,.7,.2,1);--s:1;--dy:0px;
+:root{--gold:#aa761d;--red:#c8362f;--ease:cubic-bezier(.2,.7,.2,1);--s:1;--dy:0px;--m:calc(20px / var(--s));
   --bg:#f7f4ee;--surface:#fff;--ink:#081431;--ink-rgb:8,20,49;--btn-bg:#081431;--btn-fg:#f7f4ee}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{background:var(--bg);font-family:Rubik,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+html{height:100%}
+body{position:relative;min-height:100%}
+body{background:var(--bg);font-family:Rubik,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
 .ic .d{display:none}
@@ -26,7 +27,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 
 /* full-screen canvas: the 390-wide design column is scaled to fit, backgrounds run edge to edge,
    and anything pinned to the bottom of the design follows the bottom of the screen (--dy) */
-#phone{position:fixed;left:0;top:0;transform:scale(var(--s));transform-origin:0 0;overflow:hidden;background:var(--bg);color:var(--ink);transition:background-color .45s var(--ease)}
+#phone{position:absolute;left:0;top:0;transform:scale(var(--s));transform-origin:0 0;overflow:hidden;background:var(--bg);color:var(--ink);transition:background-color .45s var(--ease)}
 #phone.dk{--bg:#050a18;--surface:#0b1430;--ink:#eef0f6;--ink-rgb:238,240,246;--btn-bg:#aa761d;--btn-fg:#081431}
 body:has(#phone.dk){background:#050a18}
 .col{position:absolute;top:0;bottom:0;left:50%;width:390px;margin-left:-195px}
@@ -52,12 +53,12 @@ body:has(#phone.dk){background:#050a18}
 .fitchip{position:absolute;left:127px;top:335px;width:136px;height:28px;border-radius:14px;background:rgba(var(--ink-rgb),.05);border:1px solid rgba(var(--ink-rgb),.16)}
 .fitchip i{position:absolute;left:12px;top:10px;width:6px;height:6px;border-radius:3px;background:var(--gold)}
 .fitchip span{position:absolute;left:25px;top:6px;font-size:11px;line-height:14px;letter-spacing:.88px;color:rgba(var(--ink-rgb),.85);white-space:nowrap}
-.ihead{left:24px;top:432px;width:342px;text-align:center;font-weight:500;font-size:30px;line-height:36px}
-.ibody{left:24px;top:516px;width:342px;text-align:center;font-size:17px;line-height:20px;color:rgba(var(--ink-rgb),.6)}
+.ihead{left:var(--m);top:432px;width:calc(390px - 2*var(--m));text-align:center;font-weight:500;font-size:30px;line-height:36px}
+.ibody{left:var(--m);top:516px;width:calc(390px - 2*var(--m));text-align:center;font-size:17px;line-height:20px;color:rgba(var(--ink-rgb),.6)}
 .badge{position:absolute;top:596px;width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center}
 .blab{position:absolute;top:654px;width:100px;text-align:center;font-weight:500;font-size:11px;line-height:13px;color:rgba(var(--ink-rgb),.8);white-space:nowrap}
 .imeta{left:0;width:390px;top:696px;text-align:center;font-size:10px;line-height:13px;color:rgba(var(--ink-rgb),.5)}
-.btn.istart{left:24px;width:342px;top:calc(742px + var(--dy));border-radius:28px;font-size:17px;padding:0 24px}
+.btn.istart{top:calc(742px + var(--dy));border-radius:28px;font-size:17px;padding:0 24px}
 .ifoot{top:calc(810px + var(--dy))!important;color:rgba(var(--ink-rgb),.45)!important}
 /* entrance */
 .in{opacity:0;animation:rise .6s var(--ease) forwards;animation-delay:calc(var(--base,0ms) + var(--i,0)*55ms)}
@@ -108,7 +109,7 @@ body:has(#phone.dk){background:#050a18}
 .hint{left:0;width:390px;top:calc(797px + var(--dy));text-align:center;font-size:9px;letter-spacing:.54px;color:rgba(var(--ink-rgb),.4)}
 
 /* buttons */
-.btn{left:19px;width:350px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 22px;font-weight:500;font-size:16px;transition:transform .18s var(--ease),filter .2s}
+.btn{left:var(--m);width:calc(390px - 2*var(--m));height:56px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 22px;font-weight:500;font-size:16px;transition:transform .18s var(--ease),filter .2s}
 .btn .ic{width:24px;height:24px;transition:transform .3s var(--ease)}
 .btn:hover .ic{transform:translateX(3px)}
 .btn:active{transform:scale(.985)}
@@ -137,10 +138,11 @@ body:has(#phone.dk){background:#050a18}
 /* question screens stretch to the full page width */
 .col.fluid{left:0;right:0;width:auto;margin-left:0}
 .fluid .hdr,.fluid .hint{width:100%}
-.fluid .prog{right:19px}.fluid .prog i{flex:1;width:auto}
-.fluid .qcol{right:19px;width:auto}.fluid .qtitle{width:auto;margin-right:4px}
+.fluid .lead{left:var(--m)}.fluid .count{right:var(--m)}
+.fluid .prog{left:var(--m);right:var(--m)}.fluid .prog i{flex:1;width:auto}
+.fluid .qcol{left:var(--m);right:var(--m);width:auto}.fluid .qtitle{width:auto;margin-right:4px}
 .fluid .opt{width:100%}
-.fluid .chart{left:19px;right:19px;width:auto}.fluid .chart .cam{left:calc(50% - 175px);right:auto;width:350px}
+.fluid .chart{left:var(--m);right:var(--m);width:auto}.fluid .chart .cam{left:calc(50% - 175px);right:auto;width:350px}
 .chart .cap{position:absolute;left:4px;top:2px;font-size:9px;color:rgba(var(--ink-rgb),.5);z-index:2}
 .cam{position:absolute;inset:0;transform-origin:350px 14px;transition:transform .55s cubic-bezier(.4,0,.2,1)}
 .chart.zoom .cam{transform:scale(1.42)}
@@ -231,7 +233,8 @@ if(!isPhone&&!/[?&]preview\b/.test(location.search)){
    scale so the 390×844 design always fits, then grow the canvas to fill the whole viewport:
    extra width becomes full-bleed background, extra height goes between the content and the bottom-pinned controls */
 let S=1,VW=390,VH=844;
-function fit(){const w=innerWidth,h=innerHeight;S=Math.min(w/390,h/844);VW=w/S;VH=h/S;
+function fit(){const w=innerWidth,h=innerHeight;S=isPhone?w/390:Math.min(w/390,h/844);VW=w/S;VH=Math.max(h/S,844);
+  document.body.style.height=Math.ceil(VH*S)+'px';
   root.style.setProperty('--s',S);root.style.setProperty('--dy',(VH-844)+'px');
   phone.style.width=VW+'px';phone.style.height=VH+'px';}
 addEventListener('resize',fit);fit();
@@ -474,7 +477,7 @@ function playChart(){
 }
 function question(qi){
   const q=QS[qi],base=q.chart?(reduced?0:2350):0,top=q.chart?331:135;
-  screen.innerHTML=`<div class="col fluid"><div class="grid" style="left:19px"></div><div class="grid" style="right:19px"></div>
+  screen.innerHTML=`<div class="col fluid"><div class="grid" style="left:var(--m)"></div><div class="grid" style="right:var(--m)"></div>
   <button class="abs lead" id="back" aria-label="Back">${ic('back')}</button>
   <p class="abs hdr mono">RISK PROFILE</p>
   <p class="abs count mono">${pad(qi+1)}/04</p>
