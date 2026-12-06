@@ -51,14 +51,14 @@ body:has(#phone.dk){background:#050a18}
 .needle{position:absolute;left:111px;top:195px;width:168px;height:168px;transform-origin:84px 84px}
 .needle i{position:absolute;border-radius:50%}
 .fitchip{position:absolute;left:127px;top:335px;width:136px;height:28px;border-radius:14px;background:rgba(var(--ink-rgb),.05);border:1px solid rgba(var(--ink-rgb),.16)}
-.fitchip i{position:absolute;left:12px;top:10px;width:6px;height:6px;border-radius:3px;background:var(--gold)}
+.fitchip i{position:absolute;left:12px;top:10px;width:6px;height:6px;border-radius:3px;background:#e3b46a}
 .fitchip span{position:absolute;left:25px;top:6px;font-size:11px;line-height:14px;letter-spacing:.88px;color:rgba(var(--ink-rgb),.85);white-space:nowrap}
 .ihead{left:24px;top:432px;width:342px;text-align:center;font-weight:500;font-size:30px;line-height:36px}
 .ibody{left:24px;top:516px;width:342px;text-align:center;font-size:17px;line-height:20px;color:rgba(var(--ink-rgb),.6)}
 .badge{position:absolute;top:596px;width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center}
 .blab{position:absolute;top:654px;width:100px;text-align:center;font-weight:500;font-size:11px;line-height:13px;color:rgba(var(--ink-rgb),.8);white-space:nowrap}
 .imeta{left:0;width:390px;top:696px;text-align:center;font-size:10px;line-height:13px;color:rgba(var(--ink-rgb),.5)}
-.btn.istart{top:calc(742px + var(--dy));border-radius:28px;font-size:17px;padding:0 24px}
+.btn.istart{left:24px;width:342px;top:calc(742px + var(--dy));border-radius:28px;font-size:17px;padding:0 24px}
 .ifoot{top:calc(810px + var(--dy))!important;color:rgba(var(--ink-rgb),.45)!important}
 /* entrance */
 .in{opacity:0;animation:rise .6s var(--ease) forwards;animation-delay:calc(var(--base,0ms) + var(--i,0)*55ms)}
@@ -211,8 +211,8 @@ body:has(#phone.dk){background:#050a18}
 .gate .url{font-family:'IBM Plex Mono',monospace;font-size:11px;color:rgba(238,240,246,.45);word-break:break-all}
 #rotate{display:none}
 @media (orientation:landscape) and (max-height:500px){#rotate{display:flex;z-index:50}}
-.fsbtn{position:absolute;right:var(--m);top:16px;z-index:3;display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;font-size:10px;letter-spacing:.8px;color:#eef0f6;background:rgba(238,240,246,.08);border:1px solid rgba(238,240,246,.16);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.fsbtn svg{color:#e3b46a}
+.fsbtn{position:absolute;right:14px;top:14px;z-index:3;width:32px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:0;color:#e3b46a;background:rgba(238,240,246,.06);border:1px solid rgba(238,240,246,.12)}
+.fsbtn svg{width:12px;height:12px}
 .fsm{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,10,24,0);transition:background .3s}
 .fsm.on{background:rgba(5,10,24,.6)}
 .fsc{width:100%;max-width:520px;margin:0 12px 12px;padding:24px 22px 18px;border-radius:24px;background:#0b1430;border:1px solid #1f2a4a;color:#eef0f6;font-family:Rubik,system-ui,sans-serif;transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
@@ -283,7 +283,7 @@ function goFullscreen(){
   if(canFS()){document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>fsHelp('in'),()=>fsHelp('ios'))}
   else fsHelp('ios');
 }
-const fsBtnHTML=()=>(standalone()||document.fullscreenElement)?'':`<button class="fsbtn mono" id="fsbtn"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4.5" cy="1.5" r="1.2"/><circle cx="1.5" cy="4.5" r="1.2"/><circle cx="10.5" cy="1.5" r="1.2"/><circle cx="7.5" cy="1.5" r="1.2"/><circle cx="10.5" cy="4.5" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/><circle cx="1.5" cy="7.5" r="1.2"/><circle cx="4.5" cy="10.5" r="1.2"/><circle cx="10.5" cy="10.5" r="1.2"/><circle cx="7.5" cy="10.5" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/></svg>FULL SCREEN</button>`;
+const fsBtnHTML=()=>(standalone()||document.fullscreenElement)?'':`<button class="fsbtn" id="fsbtn" aria-label="Full screen"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4.5" cy="1.5" r="1.2"/><circle cx="1.5" cy="4.5" r="1.2"/><circle cx="10.5" cy="1.5" r="1.2"/><circle cx="7.5" cy="1.5" r="1.2"/><circle cx="10.5" cy="4.5" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/><circle cx="1.5" cy="7.5" r="1.2"/><circle cx="4.5" cy="10.5" r="1.2"/><circle cx="10.5" cy="10.5" r="1.2"/><circle cx="7.5" cy="10.5" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/></svg></button>`;
 document.addEventListener('fullscreenchange',()=>{const b=$('#fsbtn');if(b)b.style.display=document.fullscreenElement?'none':''});
 
 /* ---------- helpers ---------- */
