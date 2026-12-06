@@ -8,12 +8,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Risk Quiz">
-<meta name="theme-color" content="#f7f4ee">
+<meta name="theme-color" content="#050a18">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--gold:#aa761d;--red:#c8362f;--ease:cubic-bezier(.2,.7,.2,1);--s:1;--dy:0px;--m:calc(20px / var(--s));
+:root{--gold:#aa761d;--red:#c8362f;--ease:cubic-bezier(.2,.7,.2,1);--s:1;--dy:0px;--m:calc(25px / var(--s));
   --bg:#f7f4ee;--surface:#fff;--ink:#081431;--ink-rgb:8,20,49;--btn-bg:#081431;--btn-fg:#f7f4ee}
 *{box-sizing:border-box;margin:0;padding:0}
 html{height:100%}
@@ -28,8 +28,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 /* full-screen canvas: the 390-wide design column is scaled to fit, backgrounds run edge to edge,
    and anything pinned to the bottom of the design follows the bottom of the screen (--dy) */
 #phone{position:absolute;left:0;top:0;transform:translateY(var(--cy,0px)) scale(var(--s));transform-origin:0 0;overflow:hidden;background:var(--bg);color:var(--ink);transition:background-color .45s var(--ease)}
-#phone.dk{--bg:#050a18;--surface:#0b1430;--ink:#eef0f6;--ink-rgb:238,240,246;--btn-bg:#aa761d;--btn-fg:#081431}
+#phone.dk{--red:#e5534b;--bg:#050a18;--surface:#0b1430;--ink:#eef0f6;--ink-rgb:238,240,246;--btn-bg:#aa761d;--btn-fg:#081431}
 body:has(#phone.dk){background:#050a18}
+body{background:#050a18}
 .col{position:absolute;top:0;bottom:0;left:50%;width:390px;margin-left:-195px}
 .abs{position:absolute}
 .grid{position:absolute;top:0;width:1px;height:100%;background:rgba(var(--ink-rgb),.05)}
@@ -59,10 +60,11 @@ body:has(#phone.dk){background:#050a18}
 .badge{position:absolute;top:596px;width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center}
 .blab{position:absolute;top:654px;width:100px;text-align:center;font-weight:500;font-size:11px;line-height:13px;color:rgba(var(--ink-rgb),.8);white-space:nowrap}
 .imet{position:absolute;left:24px;top:582px;width:342px;height:82px;border-radius:16px;background:rgba(11,20,48,.5);border:1px solid rgba(238,240,246,.12)}
-.imet .n{position:absolute;top:9px;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:30px;line-height:39px;color:#eef0f6}
-.imet .l{position:absolute;top:55px;font-weight:500;font-size:10px;line-height:12px;letter-spacing:.8px;color:rgba(238,240,246,.5)}
+.imet .n{position:absolute;top:7px;font-family:Rubik,sans-serif;font-weight:600;font-size:30px;line-height:39px;color:#eef0f6}
+.imet .l{position:absolute;top:53px;font-weight:500;font-size:12px;line-height:14px;letter-spacing:.72px;color:rgba(238,240,246,.5)}
 .imet .dv{position:absolute;left:170px;top:0;width:1px;height:80px;background:rgba(238,240,246,.1)}
-.btn.istart{left:24px;width:342px;top:calc(742px + var(--dy));border-radius:28px;font-size:17px;padding:0 24px}
+.btn.p.istart,.btn.gold{left:24px;width:342px;top:calc(742px + var(--dy));border-radius:16px;font-size:17px;padding:0 24px;background:linear-gradient(90deg,#e2b271,#c28c2c);color:#081431}
+.fluid .btn.gold{left:var(--m);right:var(--m);width:auto}
 .ifoot{top:calc(810px + var(--dy))!important;color:rgba(var(--ink-rgb),.45)!important}
 /* entrance */
 .in{opacity:0;animation:rise .6s var(--ease) forwards;animation-delay:calc(var(--base,0ms) + var(--i,0)*55ms)}
@@ -71,27 +73,28 @@ body:has(#phone.dk){background:#050a18}
 @keyframes fadeIn{to{opacity:1}}
 
 /* header */
-.lead{left:19px;top:51px;width:40px;height:40px;border-radius:10px;background:var(--surface);border:1px solid rgba(var(--ink-rgb),.1);display:flex;align-items:center;justify-content:center;transition:transform .2s var(--ease),border-color .2s}
+.lead{left:25px;top:49px;width:40px;height:40px;border-radius:10px;background:var(--surface);border:1px solid rgba(var(--ink-rgb),.1);display:flex;align-items:center;justify-content:center;transition:transform .2s var(--ease),border-color .2s}
 .lead:hover{border-color:rgba(var(--ink-rgb),.22)}
 .lead:active{transform:scale(.94)}
 .lead:hover .ic{transform:translateX(-2px)}
 .lead .ic{width:24px;height:24px;transition:transform .25s var(--ease)}
-.hdr{top:65px;left:0;width:390px;text-align:center;font-size:10px;letter-spacing:.6px;color:rgba(var(--ink-rgb),.55)}
+.hdr{top:61px;left:0;width:390px;text-align:center;font-weight:500;font-size:14px;line-height:17px;letter-spacing:1.12px;color:rgba(var(--ink-rgb),.55)}
+.lead.rnd{border-radius:20px;border:0;background:rgba(var(--ink-rgb),.06)}.lead.rnd .ic{width:20px;height:20px}
 .count{top:65px;right:21px;font-size:10px;letter-spacing:.6px;color:var(--ink)}
-.prog{left:19px;top:105px;display:flex;gap:4px}
+.prog{left:25px;top:113px;display:flex;gap:4px}
 .prog i{display:block;width:84.5px;height:3px;background:rgba(var(--ink-rgb),.12);position:relative;overflow:hidden}
 .prog i::after{content:"";position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
 .prog i.on::after{transform:scaleX(1)}
 
 /* question */
-.qcol{left:19px;width:350px;display:flex;flex-direction:column}
-.qlabel{margin-left:4px;font-size:10px;letter-spacing:.6px;color:rgba(var(--ink-rgb),.6);white-space:pre}
+.qcol{left:25px;width:350px;display:flex;flex-direction:column}
+.qlabel{font-weight:500;font-size:12px;line-height:14px;letter-spacing:.72px;color:rgba(var(--ink-rgb),.6);white-space:pre}
 .qlabel b{font-weight:500;color:var(--gold)}
-.qtitle{margin:9px 0 0 4px;width:340px;font-weight:500;font-size:26px;line-height:1.14;letter-spacing:-.52px}
-.qtitle.sm{font-size:24px;letter-spacing:-.48px}
+.qtitle{margin:16px 0 0;width:340px;font-weight:500;font-size:26px;line-height:30px;letter-spacing:-.52px}
+.qtitle.sm{font-size:24px;line-height:1.14;letter-spacing:-.48px}
 .qtitle span{font-weight:400;color:rgba(var(--ink-rgb),.5)}
-.opts{margin-top:25px;display:flex;flex-direction:column;gap:10px}
-.opt{position:relative;height:64px;width:350px;display:flex;align-items:center;gap:14px;padding:0 18px;border-radius:18px;background:var(--surface);border:1px solid rgba(var(--ink-rgb),.08);text-align:left;transition:background-color .25s var(--ease),border-color .25s var(--ease),box-shadow .25s var(--ease),transform .18s var(--ease)}
+.opts{margin-top:36px;display:flex;flex-direction:column;gap:8px}
+.opt{position:relative;height:64px;width:350px;display:flex;align-items:center;gap:12px;padding:0 16px;border-radius:12px;background:var(--surface);border:1px solid rgba(var(--ink-rgb),.08);text-align:left;transition:background-color .25s var(--ease),border-color .25s var(--ease),box-shadow .25s var(--ease),transform .18s var(--ease)}
 .opt:hover{border-color:rgba(var(--ink-rgb),.18)}
 .opt:active{transform:scale(.985);background-image:linear-gradient(rgba(var(--ink-rgb),.07),rgba(var(--ink-rgb),.07));border-color:rgba(var(--ink-rgb),.18)}
 .opt:active .radio{border-color:rgba(var(--ink-rgb),.4)}
@@ -139,16 +142,18 @@ body:has(#phone.dk){background:#050a18}
 .metrics .v{position:absolute;top:-1px;width:1px;height:82px;background:rgba(var(--ink-rgb),.1)}
 
 /* market-drop chart */
-.chart{left:19px;top:125px;width:350px;height:180px;overflow:hidden}
+.chart{left:19px;top:130px;width:350px;height:180px;overflow:hidden}
 /* question screens stretch to the full page width */
 .col.fluid{left:0;right:0;width:auto;margin-left:0}
 .fluid .hdr,.fluid .hint{width:100%}
 .fluid .lead{left:var(--m)}.fluid .count{right:var(--m)}
 .fluid .prog{left:var(--m);right:var(--m)}.fluid .prog i{flex:1;width:auto}
-.fluid .qcol{left:var(--m);right:var(--m);width:auto}.fluid .qtitle{width:auto;margin-right:4px}
+.fluid .qcol{left:var(--m);right:var(--m);width:auto}.fluid .qtitle{width:auto}
 .fluid .opt{width:100%}
 .fluid .chart{left:var(--m);right:var(--m);width:auto}.fluid .chart .cam{left:calc(50% - 175px);right:auto;width:350px}
-.chart .cap{position:absolute;left:4px;top:2px;font-size:9px;color:rgba(var(--ink-rgb),.5);z-index:2}
+.chart .cap{position:absolute;left:7px;top:18px;z-index:2;font-weight:500;line-height:normal;white-space:nowrap}
+.chart .cap b{display:block;font-weight:500;font-size:15px;color:var(--ink)}
+.chart .cap span{display:block;margin-top:4px;font-size:11px;color:rgba(var(--ink-rgb),.5)}
 .cam{position:absolute;inset:0;transform-origin:350px 14px;transition:transform .55s cubic-bezier(.4,0,.2,1)}
 .chart.zoom .cam{transform:scale(1.42)}
 .chart.settle .cam{transition-duration:.8s}
@@ -165,7 +170,7 @@ body:has(#phone.dk){background:#050a18}
 .drop{position:absolute;left:289px;top:5.93px;font-family:'IBM Plex Mono';font-weight:600;font-size:22px;color:var(--red);opacity:0;transform:translateY(-3px);transition:opacity .3s,transform .4s var(--ease)}
 .chart.guide .drop{opacity:1;transform:none}
 .cam path.ln{fill:none;stroke-width:1;stroke-linejoin:miter;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset var(--ld) linear var(--d)}
-.cam path.lg{stroke:var(--gold)}.cam path.lr{stroke:var(--red)}
+.cam path.lg{stroke:#e3b46a}.cam path.lr{stroke:var(--red)}
 .chart.on path.ln{stroke-dashoffset:0}
 
 /* result */
@@ -202,6 +207,46 @@ body:has(#phone.dk){background:#050a18}
 .fluid .leg{position:absolute;top:0;bottom:0;left:calc(184px + (100% - 184px - 104px)/2)}
 .fluid .leg i{left:0}.fluid .leg b{left:18px}.fluid .leg span{left:20px}
 #ht.rht{left:auto;right:0;width:200px}
+/* analysing */
+.aglow{position:absolute;left:85px;top:170px;width:220px;height:220px;border-radius:50%;background:rgba(170,118,29,.22);filter:blur(40px);pointer-events:none}
+.aldr{position:absolute;left:141px;top:220px;width:108px;height:108px}
+.aldr i{position:absolute;width:12px;height:12px;border-radius:6px;background:#aa761d}
+.atitle{left:0;right:0;top:364px;text-align:center;font-weight:500;font-size:26px;line-height:31px;letter-spacing:-.52px}
+.asub{left:0;right:0;top:403px;text-align:center;font-weight:500;font-size:12px;line-height:14px;letter-spacing:.72px;color:rgba(var(--ink-rgb),.6)}
+.alog{left:var(--m);right:var(--m);top:453px;height:168px;border-radius:16px;background:var(--surface);border:1px solid rgba(var(--ink-rgb),.1)}
+.arow{position:absolute;left:20px;right:20px;height:16px;display:flex;align-items:center;gap:8px;font-weight:500;font-size:12px;line-height:14px;letter-spacing:.72px;opacity:0;transform:translateY(6px);transition:opacity .3s var(--ease),transform .4s var(--ease)}
+.arow.on{opacity:1;transform:none}
+.arow span{flex:1;color:rgba(var(--ink-rgb),.55)}
+.arow b{font-weight:500;color:var(--ink)}
+.arow .ck{width:16px;height:16px;flex:none}
+.arow .ck path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .35s var(--ease) .15s}
+.arow.on .ck path{stroke-dashoffset:0}
+.acomp{gap:4px}.caret{width:8px;height:14px;background:#aa761d;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* result */
+.rmeter{position:absolute;left:0;top:0;width:390px;height:330px;left:50%;margin-left:-195px}
+.rd{position:absolute;width:12px;height:12px;border-radius:6px;opacity:0;transform:scale(0);animation:rdot .42s cubic-bezier(.3,1.45,.5,1) forwards;animation-delay:var(--d)}
+@keyframes rdot{to{opacity:1;transform:none}}
+.rneedle{position:absolute;inset:0;transform-origin:195px 296px;transform:rotate(var(--a));animation:sweep .9s cubic-bezier(.45,0,.25,1) .55s both}
+@keyframes sweep{from{transform:rotate(-90deg)}72%{transform:rotate(calc(var(--a) + 7deg))}to{transform:rotate(var(--a))}}
+.rneedle i{position:absolute;width:4px;height:4px;border-radius:2px;background:rgba(238,240,246,.8)}
+.rneedle i.g{width:8px;height:8px;border-radius:4px;background:#e3b46a;box-shadow:0 0 8px rgba(227,180,106,.7)}
+.rpivot{position:absolute;left:171px;top:272px;width:48px;height:48px;border-radius:24px;background:#050a18;box-shadow:inset 0 0 0 2.3px #e3b46a,0 0 16px rgba(227,180,106,.45);opacity:0;animation:rdot .45s cubic-bezier(.3,1.45,.5,1) .45s forwards;transform:scale(.4)}
+.rpivot svg{position:absolute;left:13px;top:14px}
+.rz{position:absolute;top:302px;font-family:'IBM Plex Mono';font-weight:500;font-size:10px;line-height:13px;letter-spacing:.6px;opacity:0;animation:fadeIn .4s ease .6s forwards}
+.rkick{left:0;right:0;top:340px;text-align:center;font-weight:500;font-size:10px;line-height:12px;letter-spacing:.6px;color:rgba(var(--ink-rgb),.55)}
+.rname{left:0;right:0;top:356px;text-align:center;font-weight:500;font-size:40px;line-height:47px;letter-spacing:-.8px}
+.rdesc2{left:27px;right:27px;top:411px;text-align:center;font-size:16px;line-height:22px;color:rgba(var(--ink-rgb),.65);text-wrap:balance}
+.rmix{left:var(--m);right:var(--m);top:479px;height:160px;border-radius:20px;background:var(--surface);border:1px solid rgba(var(--ink-rgb),.08)}
+.rmix .rk{position:absolute;left:17px;top:17px;font-weight:500;font-size:12px;line-height:14px;letter-spacing:.72px;color:rgba(var(--ink-rgb),.55)}
+.rbar{position:absolute;left:17px;right:17px;top:47px;height:12px;display:flex;gap:4px}
+.rbar i{display:block;min-width:0;height:12px;border-radius:6px;transform:scaleX(0);transform-origin:left;animation:grow .7s var(--ease) forwards;animation-delay:var(--d)}
+@keyframes grow{to{transform:none}}
+.rleg{position:absolute;top:79px}
+.rleg span{display:flex;align-items:center;gap:6px;font-weight:500;font-size:13px;line-height:15px;color:rgba(var(--ink-rgb),.75)}
+.rleg span i{width:8px;height:8px;border-radius:4px}
+.rleg b{display:block;margin-top:9px;font-weight:600;font-size:24px;line-height:28px}
+.rretake{left:var(--m);right:var(--m);height:44px;font-weight:500;font-size:15px;color:rgba(var(--ink-rgb),.7)}
 .toast{left:50%;bottom:28px;transform:translate(-50%,8px);padding:8px 12px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:9px;letter-spacing:.54px;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease);white-space:nowrap;z-index:5}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -273,7 +318,7 @@ let S=1,VW=390,VH=844;
 const CROP_MAX=110;
 function fit(){const w=innerWidth,h=innerHeight;
   if(isPhone){S=w/390;if(h/S<844-CROP_MAX)S=h/(844-CROP_MAX)}else S=Math.min(w/390,h/844);
-  VW=w/S;const vh=h/S,crop=isPhone&&phone.classList.contains('dk')&&vh<844?844-vh:0;
+  VW=w/S;const vh=h/S,crop=isPhone&&phone.classList.contains('crop')&&vh<844?844-vh:0;
   VH=crop?844:Math.max(vh,844);
   document.body.style.height=(crop?h:Math.ceil(VH*S))+'px';
   root.style.setProperty('--crop',crop+'px');root.style.setProperty('--cy',(-crop*S)+'px');
@@ -322,6 +367,11 @@ const ICONS={
 const svgIcon=n=>{const [w,r,pts]=ICONS[n.replace(/^ic-/,'')];
   return `<svg viewBox="0 0 ${w} ${w}" width="100%" height="100%" fill="currentColor" aria-hidden="true">${pts.split(' ').map(p=>{const [x,y]=p.split(',');return `<circle cx="${x}" cy="${y}" r="${r}"/>`}).join('')}</svg>`};
 const ic = n => `<span class="ic">${svgIcon(n)}</span>`;
+// thin line icons from the dark flow (Figma line/back, line/close, line/check)
+const LI={
+ back:'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5L8 12L15 19"/></svg></span>',
+ close:'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span>',
+ check:'<svg class="ck" viewBox="0 0 16 16" fill="none" stroke="#aa761d" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M3.33 8.33L6.67 11.67L12.67 4.67"/></svg>'};
 const arrowP = ic('arrow'), arrowS = ic('arrow');   // takes the button's text colour
 const pad = n => String(n).padStart(2,'0');
 function countUp(el,to,ms,fmt=v=>v,delay=0){
@@ -355,9 +405,8 @@ let answers=[];
 let current=null;
 function go(name,arg){
   timers.forEach(clearTimeout);timers=[];
-  const render=()=>{screen.className='';screen.innerHTML='';phone.classList.toggle('dk',name==='intro');fit();scrollTo(0,0);
-    document.querySelector('meta[name=theme-color]').content=name==='intro'?'#050a18':'#f7f4ee';
-    ({intro,question,result})[name](arg);current=[name,arg];};
+  const render=()=>{screen.className='';screen.innerHTML='';phone.classList.add('dk');phone.classList.toggle('crop',name==='intro');fit();scrollTo(0,0);
+    ({intro,question,analysing,result})[name](arg);current=[name,arg];};
   if(!screen.innerHTML||reduced){render();return}
   screen.classList.add('leaving');setTimeout(render,180);
 }
@@ -432,7 +481,7 @@ function intro(skip,heroOnly){
     <div class="pivot" id="pivot">${glyph('user',24)}</div>
     <div class="fitchip mono" id="fitchip"><i></i><span>YOUR RISK FIT</span></div>
     <h1 class="abs ihead" id="ihead">How comfortable are you with risk?</h1>
-    <p class="abs ibody" id="ibody">Answer 4 quick questions and we'll suggest investments that suit you.</p>
+    <p class="abs ibody" id="ibody">Quick questions to get a money split that matches your risk.</p>
     <div class="imet" id="imet"><p class="n" style="left:17px" data-c="4">04</p><p class="l" style="left:19px">QUESTIONS</p><i class="dv"></i><p class="n" style="left:188px" data-c="2">02</p><p class="l" style="left:190px">MINUTES</p></div>
     <button class="abs btn p istart" id="start"><span>Start</span>${arrowS}</button>
     ${fsBtnHTML()}
@@ -579,7 +628,7 @@ function chartHTML(){
   const LG='M'+pts(tops.slice(0,firstRed)), LR='M'+pts([...tops.slice(firstRed-1),end]);
   s+=`<path class="ln lg" pathLength="1" d="${LG}" style="--d:0ms;--ld:${Math.round(tx(cols[firstRed-1]))}ms"/>`;
   s+=`<path class="ln lr" pathLength="1" d="${LR}" style="--d:${Math.round(tx(cols[firstRed-1]))}ms;--ld:${Math.round(tx(end[0])-tx(cols[firstRed-1]))}ms"/>`;
-  return `<div class="abs chart" id="chart"><p class="cap mono">PORTFOLIO VALUE · LAST 3 MONTHS</p>
+  return `<div class="abs chart" id="chart"><p class="cap"><b>PORTFOLIO VALUE</b><span>LAST 3 MONTHS</span></p>
     <div class="cam"><svg viewBox="0 0 350 180" width="350" height="180">${s}</svg><p class="drop" id="drop">−0%</p></div></div>`;
 }
 function playChart(){
@@ -594,17 +643,16 @@ function playChart(){
   later(()=>{c.classList.add('settle');c.classList.remove('zoom')},2450); // settle
 }
 function question(qi){
-  const q=QS[qi],base=q.chart?(reduced?0:2350):0,top=q.chart?331:135;
-  screen.innerHTML=`<div class="col fluid"><div class="grid" style="left:var(--m)"></div><div class="grid" style="right:var(--m)"></div>
-  <button class="abs lead" id="back" aria-label="Back">${ic('back')}</button>
-  <p class="abs hdr mono">RISK PROFILE</p>
-  <p class="abs count mono">${pad(qi+1)}/04</p>
+  const q=QS[qi],base=q.chart?(reduced?0:2350):0,top=q.chart?344:140;
+  screen.innerHTML=`<div class="col fluid">
+  <button class="abs lead" id="back" aria-label="Back">${LI.back}</button>
+  <p class="abs hdr">RISK PROFILE</p>
   <div class="abs prog">${[0,1,2,3].map(i=>`<i class="${i<qi?'on':''}"></i>`).join('')}</div>
   ${q.chart?chartHTML():''}
   <div class="abs qcol" style="top:${top}px">
-    <p class="qlabel mono in" style="--base:${base}ms;--i:0"><b>Q.${pad(qi+1)}</b>  —  ${q.label}</p>
+    <p class="qlabel in" style="--base:${base}ms;--i:0">${q.label}</p>
     <h2 class="qtitle in ${q.chart?'sm':''}" style="--base:${base}ms;--i:1">${q.title}${q.sub?`<span>${q.sub}</span>`:''}</h2>
-    <div class="opts" style="${q.chart?'margin-top:23px':''}">
+    <div class="opts" style="${q.chart?'margin-top:35px':''}">
       ${q.opts.map(([icon,text],i)=>`
       <button class="opt in ${answers[qi]===i?'sel':''}" data-i="${i}" style="--base:${base}ms;--i:${i+2}">
         <span class="tile">${ic(icon)}</span><p>${text}</p>
@@ -613,7 +661,7 @@ function question(qi){
       </button>`).join('')}
     </div>
   </div>
-  ${q.hint?`<p class="abs hint mono in" style="--base:${base}ms;--i:7">${q.hint}</p>`:''}</div>`;
+  </div>`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>screen.querySelectorAll('.prog i')[qi].classList.add('on')));
   if(q.chart)playChart();
   $('#back').onclick=()=>qi?go('question',qi-1):go('intro',true);
@@ -622,7 +670,7 @@ function question(qi){
     if(locked)return;locked=true;
     screen.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
     b.classList.add('sel');answers[qi]=+b.dataset.i;
-    later(()=>qi<3?go('question',qi+1):go('result'),560);
+    later(()=>qi<3?go('question',qi+1):go('analysing'),560);
   });
 }
 
@@ -640,40 +688,73 @@ function profileIndex(){
   const score=(answers[0]??1)+(answers[1]??1)+(answers[2]??1)+(answers[3]??1); // 0..11
   return score<=3?0:score<=7?1:2;
 }
+/* ---------- analysing (dark flow 6) ----------
+   loader sweeps under a soft gold glow while the answers are logged one by one, then the result */
+const LOG_V=[['SAFETY','INCOME','BALANCE','GROWTH'],['< 1 YR','1–3 YRS','3–7 YRS','7+ YRS'],['SELL ALL','SELL SOME','WAIT','INVEST MORE'],['NEW','BASICS','EXPERT']];
+const LDR_P=[[32,0],[48,0],[64,0],[16,16],[32,16],[48,16],[64,16],[80,16],[0,32],[16,32],[32,32],[48,32],[64,32],[80,32],[96,32],[0,48],[16,48],[32,48],[48,48],[64,48],[80,48],[96,48],[0,64],[16,64],[32,64],[48,64],[64,64],[80,64],[96,64],[16,80],[32,80],[48,80],[64,80],[80,80],[32,96],[48,96],[64,96]];
+const LDR_O=['67,50,33,67,50,33,17,10,67,50,33,17,10,10,10,50,33,17,10,10,10,10,33,17,10,10,10,10,10,10,10,10,10,10,10,10,10',
+ '10,100,83,10,100,83,67,50,10,100,83,67,50,33,17,100,83,67,50,33,17,10,83,67,50,33,17,10,10,50,33,17,10,10,17,10,10',
+ '10,10,10,10,10,10,10,100,10,10,10,10,100,83,67,10,10,10,100,83,67,50,10,10,100,83,67,50,33,100,83,67,50,33,67,50,33',
+ '17,10,10,17,10,10,10,10,17,10,10,10,10,10,10,10,10,10,10,10,10,100,10,10,10,10,10,100,83,10,10,10,100,83,10,100,83'].map(r=>r.split(',').map(v=>v/100));
+function analysing(){
+  const rows=[['GOAL',0],['HORIZON',1],['DRAWDOWN',2],['EXPERIENCE',3]].map(([k,i])=>[k,LOG_V[i][answers[i]??1]||LOG_V[i][1]]);
+  screen.innerHTML=`<div class="col fluid">
+  <button class="abs lead" id="close" aria-label="Close">${LI.close}</button>
+  <p class="abs hdr">RISK PROFILE</p>
+  <div class="abs prog">${[0,1,2,3].map(()=>`<i class="on"></i>`).join('')}</div>
+  <i class="aglow"></i>
+  <div class="aldr" id="aldr">${LDR_P.map(([x,y])=>`<i style="left:${x}px;top:${y}px"></i>`).join('')}</div>
+  <h2 class="abs atitle in" style="--i:1">Analysing your answers</h2>
+  <p class="abs asub in" style="--i:2">BUILDING YOUR PROFILE</p>
+  <div class="abs alog in" style="--i:3">
+    ${rows.map(([k,v],i)=>`<div class="arow" style="top:${21+i*28}px"><span>${k}</span><b>${v}</b>${LI.check}</div>`).join('')}
+    <div class="arow acomp" style="top:133px"><b>COMPUTING PROFILE</b><i class="caret"></i></div>
+  </div></div>`;
+  const sq=[...screen.querySelectorAll('.aldr i')];
+  sq.forEach((el,i)=>{el.style.opacity=LDR_O[1][i];
+    if(!reduced)el.animate([1,2,3,0,1].map(f=>({opacity:LDR_O[f][i]})),{duration:1400,iterations:Infinity,easing:'linear'})});
+  const rs=[...screen.querySelectorAll('.arow')];
+  rs.forEach((r,i)=>later(()=>{r.classList.add('on');if(i<4&&navigator.vibrate&&!reduced)try{navigator.vibrate(6)}catch(e){}},500+i*380));
+  later(()=>go('result'),500+4*380+1100);
+  $('#close').onclick=()=>{answers=[];go('intro',true)};
+}
+
+/* ---------- result (dark flow 8) ---------- */
+// meter dots (12px, top-left), as in the Figma frame; pivot centre 195,296
+const RM=[[124,276,'B'],[128,254,'B'],[139,234,'B'],[157,220,'G'],[178,212,'G'],[200,212,'G'],[222,220,'P'],[239,234,'P'],[250,254,'P'],[254,276,'P'],
+ [104,276,'B'],[108,252,'B'],[118,230,'B'],[133,212,'B'],[154,199,'G'],[177,192,'G'],[201,192,'G'],[224,199,'G'],[245,212,'P'],[261,230,'P'],[271,252,'P'],[274,276,'P'],
+ [84,276,'B'],[87,253,'B'],[94,231,'B'],[107,211,'B'],[124,194,'B'],[144,181,'G'],[166,174,'G'],[189,171,'G'],[212,174,'G'],[235,181,'G'],[255,194,'P'],[271,211,'P'],[284,231,'P'],[291,253,'P'],[294,276,'P']];
+const RC={B:'#3b9bd8',G:'#e3b46a',P:'#7a2be2'};
+function profileIndex(){
+  const score=(answers[0]??1)+(answers[1]??1)+(answers[2]??1)+(answers[3]??1); // 0..11
+  return score<=3?0:score<=7?1:2;
+}
 function result(){
   const pi=profileIndex(),P=PROFILES[pi],[eq,debt,gold]=P.mix;
-  const zones=[[23,'01 CONSERVATIVE'],[137,'02 BALANCED'],[251,'03 AGGRESSIVE']];
-  let zr='';zones.forEach(([x,l],z)=>{zr+='<div class="z"><div class="zd">';for(let k=0;k<9;k++)zr+=`<i data-z="${z}" style="--d:${k*45}ms"></i>`;zr+=`</div><span class="mono ${z===pi?'on':''}">${l}</span></div>`});
-  let w='';for(let n=0;n<100;n++){const r=Math.floor(n/10),c=n%10,cls=n<eq?'w-e':n<eq+debt?'w-d':'w-g';
-    w+=`<i class="${cls}" style="left:${c*17}px;top:${r*17}px;--d:${700+n*7}ms"></i>`}
-  const fs=P.name.length>9?44:54;
-  screen.innerHTML=`<canvas id="ht" class="rht"></canvas><div class="col fluid"><div class="grid" style="left:var(--m)"></div><div class="grid" style="right:var(--m)"></div>
-  
-  <button class="abs lead" id="close" aria-label="Close">${ic('close')}</button>
-  <p class="abs hdr mono">RESULT</p>
-  <p class="abs count mono">04/04</p>
-  <p class="abs mono in rx" style="top:123px;font-size:10px;letter-spacing:.6px;color:rgba(var(--ink-rgb),.55);--i:0">YOUR RISK PROFILE</p>
-  <h1 class="abs rtitle in" style="--i:1;font-size:${fs}px;${fs<54?'top:'+(141+(54-fs)/2)+'px':''}">${P.name}</h1>
-  <div class="abs chip mono in" style="--i:2"><i></i>RISK LEVEL · ${P.level}</div>
-  <p class="abs rdesc in" style="--i:3">${P.desc}</p>
-  <div class="abs zrow in" style="--i:4">${zr}</div>
-  <div class="abs card mix in" style="--i:5">
-    <span class="tex"></span>
-    <p class="cap mono" style="left:17px;color:rgba(var(--ink-rgb),.55)">SUGGESTED MIX</p>
-    <p class="cap mono" style="right:17px;color:rgba(var(--ink-rgb),.35)">100 UNITS</p>
-    <i class="rule"></i>
-    <div class="waffle">${w}</div>
-    <div class="leg">
-      <i class="w-e" style="top:69px"></i><b style="top:55px" data-c="${eq}">${eq}%</b><span style="top:89px">Equity</span>
-      <i class="w-d" style="top:127px"></i><b style="top:113px" data-c="${debt}">${debt}%</b><span style="top:147px">Debt</span>
-      <i class="w-g" style="top:185px"></i><b style="top:171px" data-c="${gold}">${gold}%</b><span style="top:205px">Gold</span>
-    </div>
+  const ang=[-58,0,58][pi];
+  const order=RM.map((d,i)=>[i,Math.atan2(d[1]+6-296,d[0]+6-195)]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
+  const leg=[['Equity','#5b84ec',eq],['Debt','#6f84ad',debt],['Gold','#e3b46a',gold]];
+  screen.innerHTML=`<div class="col fluid">
+  <button class="abs lead rnd" id="close" aria-label="Close" style="left:24px;top:48px">${LI.close}</button>
+  <p class="abs hdr" style="top:60px">RESULT</p>
+  <div class="rmeter">
+    ${RM.map(([x,y,c],i)=>`<i class="rd" style="left:${x}px;top:${y}px;background:${RC[c]};--d:${order.indexOf(i)*18}ms"></i>`).join('')}
+    <div class="rneedle" id="rneedle" style="--a:${ang}deg"><i style="left:193px;top:279px"></i><i style="left:193px;top:266px"></i><i style="left:193px;top:252px"></i><i class="g" style="left:191px;top:237px"></i></div>
+    <div class="rpivot">${glyph('user',22)}</div>
+    <p class="rz" style="left:80px;color:#3b9bd8">LOW</p><p class="rz" style="left:287px;color:#7a2be2">HIGH</p>
   </div>
-  <button class="abs btn p in" style="top:calc(640px + var(--dy));--i:6" id="plan"><span>See recommended plan</span>${arrowP}</button>
-  <button class="abs btn s in" style="top:calc(704px + var(--dy));--i:7" id="retake"><span>Retake quiz</span>${arrowS}</button></div>`;
-  screen.querySelectorAll('.leg b').forEach((el,i)=>countUp(el,+el.dataset.c,900,v=>v+'%',700+i*120));
-  later(()=>screen.querySelectorAll(`.zrow i[data-z="${pi}"]`).forEach(i=>i.classList.add('on')),450);
-  startHalftone('right');buzz();
+  <p class="abs rkick in" style="--base:700ms;--i:0">YOUR RISK PROFILE</p>
+  <h1 class="abs rname in" style="--base:700ms;--i:1">${P.name}</h1>
+  <p class="abs rdesc2 in" style="--base:700ms;--i:2">${P.desc}</p>
+  <div class="abs rmix in" style="--base:700ms;--i:3">
+    <p class="rk">SUGGESTED MIX</p>
+    <div class="rbar">${leg.map(([n,c,v],i)=>`<i style="flex:${v} 1 0;background:${c};--d:${1000+i*120}ms"></i>`).join('')}</div>
+    ${leg.map(([n,c,v],i)=>`<div class="rleg" style="left:${18+i*104}px"><span><i style="background:${c}"></i>${n}</span><b data-c="${v}">${v}%</b></div>`).join('')}
+  </div>
+  <button class="abs btn gold in" style="top:calc(700px + var(--dy));--base:700ms;--i:5" id="plan"><span>See recommended plan</span>${arrowP}</button>
+  <button class="abs rretake in" style="top:calc(764px + var(--dy));--base:700ms;--i:6" id="retake">Retake quiz</button></div>`;
+  screen.querySelectorAll('.rleg b').forEach((el,i)=>countUp(el,+el.dataset.c,900,v=>v+'%',1000+i*120));
+  buzz();
   $('#close').onclick=()=>{answers=[];go('intro',true)};
   $('#retake').onclick=()=>{answers=[];go('question',0)};
   $('#plan').onclick=()=>{const t=$('#toast');t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)};
@@ -686,7 +767,7 @@ screen.addEventListener('animationend',e=>{if(e.animationName==='rise')e.target.
 /* deep links: #q1–#q4, #result, #home (intro already settled) */
 const h=location.hash.slice(1).split('&');
 const qm=h.find(p=>/^q[1-4]$/.test(p));
-if(qm)go('question',+qm[1]-1);else if(h.includes('result'))go('result');else go('intro',h.includes('home'));
+if(qm)go('question',+qm[1]-1);else if(h.includes('result'))go('result');else if(h.includes('analysing'))go('analysing');else go('intro',h.includes('home'));
 })();
 </script>
 </body>
