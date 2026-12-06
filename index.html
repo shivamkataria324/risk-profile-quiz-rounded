@@ -849,7 +849,7 @@ function analysing(){
   const rs=[...screen.querySelectorAll('.arow')];
   rs.forEach((r,i)=>later(()=>{r.classList.add('on');if(i<4&&navigator.vibrate&&!reduced)try{navigator.vibrate(6)}catch(e){}},500+i*380));
   later(()=>go('result'),500+4*380+1100);
-  $('#close').onclick=()=>{answers=[];go('intro',true)};
+  $('#close').onclick=()=>{answers=[];go('welcome')};
 }
 
 /* ---------- result (dark flow 8) ---------- */
