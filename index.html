@@ -258,7 +258,11 @@ body{background:#050a18}
 .rleg span i{width:8px;height:8px;border-radius:4px}
 .rleg b{display:block;margin-top:9px;font-weight:600;font-size:24px;line-height:28px}
 .rretake{left:var(--m);right:var(--m);height:44px;font-weight:500;font-size:14px;color:rgba(var(--ink-rgb),.7);transition:opacity .1s}
+.rretake{border-radius:12px;transition:opacity .1s,background-color .2s,color .2s}
+.rretake:hover{color:var(--ink)}
 .rretake:active{opacity:.4}
+.rretake:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.rretake:disabled{opacity:.35;pointer-events:none}
 .toast{left:50%;bottom:28px;transform:translate(-50%,8px);padding:8px 12px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:9px;letter-spacing:.54px;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease);white-space:nowrap;z-index:5}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -272,6 +276,7 @@ body{background:#050a18}
 .gate h1{font-weight:500;font-size:30px;line-height:36px}
 .gate p{font-size:16px;line-height:22px;color:rgba(238,240,246,.6);margin-top:10px}
 .gate .tag{font-family:Rubik,system-ui,sans-serif;font-weight:500;font-size:10px;letter-spacing:.8px;color:#e3b46a;margin-bottom:14px}
+.gate .glink{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:12px;color:#e3b46a;border:1px solid rgba(227,180,106,.5);text-decoration:none;font-weight:500;font-size:14px}
 .gate .url{font-family:Rubik,system-ui,sans-serif;font-size:11px;color:rgba(238,240,246,.45);word-break:break-all}
 #rotate{display:none}
 @media (orientation:landscape) and (max-height:500px){#rotate{display:flex;z-index:50}}
@@ -289,6 +294,62 @@ body{background:#050a18}
 .fsc .ex{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(238,240,246,.06)}
 .fsc .kb{display:inline-block;padding:0 6px;border-radius:6px;background:rgba(238,240,246,.12)}
 .fsc button{margin-top:18px;width:100%;height:52px;border-radius:26px;background:#aa761d;color:#081431;font-weight:500;font-size:16px}
+
+/* ---------- LIGHT THEME (Figma Color Semantics · Light). Dark stays exactly as above ---------- */
+html[data-theme=light] body{background:#f7f4ee}
+html[data-theme=light] .sheet{background:#fff;border-top-color:#e6d9bf}
+html[data-theme=light] .ldr{border-color:#aa761d}
+html[data-theme=light] .pivot{background:#f7f4ee;box-shadow:inset 0 0 0 2.5px #aa761d,0 0 16px rgba(170,118,29,.32)}
+html[data-theme=light] .fitchip i{background:#aa761d}
+html[data-theme=light] .imet{background:rgba(8,20,49,.06);border-color:rgba(8,20,49,.12)}
+html[data-theme=light] .imet .n{color:#081431}
+html[data-theme=light] .imet .l{color:rgba(8,20,49,.55)}
+html[data-theme=light] .imet .dv{background:rgba(8,20,49,.1)}
+html[data-theme=light] .btn.p.istart,html[data-theme=light] .btn.gold{background:linear-gradient(90deg,#16347f,#081431);color:#f7f4ee}
+html[data-theme=light] .cam path.lg{stroke:#aa761d}
+html[data-theme=light] .rneedle i{background:rgba(8,20,49,.8)}
+html[data-theme=light] .rneedle i.g{background:#aa761d;box-shadow:0 0 8px rgba(170,118,29,.7)}
+html[data-theme=light] .rpivot{background:#f7f4ee;box-shadow:inset 0 0 0 2.3px #aa761d,0 0 16px rgba(170,118,29,.32)}
+html[data-theme=light] .fsbtn,html[data-theme=light] .thbtn{color:#aa761d;background:rgba(8,20,49,.06);border-color:rgba(8,20,49,.12)}
+html[data-theme=light] .fsc{background:#fff;border-color:#e6d9bf;color:#081431}
+html[data-theme=light] .fsc p,html[data-theme=light] .fsc li{color:rgba(8,20,49,.75)}
+html[data-theme=light] .fsc b{color:#081431}
+html[data-theme=light] .fsc .t{color:#aa761d}
+html[data-theme=light] .fsc .ex{background:rgba(8,20,49,.06)}
+html[data-theme=light] .fsc .kb{background:rgba(8,20,49,.1)}
+html[data-theme=light] .fsm.on{background:rgba(8,20,49,.35)}
+/* theme button on the intro (mirrors the full-screen button) */
+.thbtn{position:absolute;left:14px;top:calc(14px + var(--crop,0px));z-index:3;width:32px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#e3b46a;background:rgba(238,240,246,.06);border:1px solid rgba(238,240,246,.12)}
+.thbtn svg{width:14px;height:14px}
+/* ---------- welcome: theme, full screen, Figma links (before the intro) ---------- */
+.wel{position:absolute;left:var(--m);right:var(--m);top:56px;display:flex;flex-direction:column}
+.wtag{font-weight:500;font-size:11px;line-height:14px;letter-spacing:.8px;color:var(--wgold)}
+.wh{margin-top:10px;font-weight:500;font-size:30px;line-height:36px;letter-spacing:-.6px}
+.wsub{margin-top:6px;font-size:15px;line-height:20px;color:rgba(var(--ink-rgb),.6)}
+.wth{margin-top:18px;display:flex;gap:10px}
+.thc{flex:1;position:relative;height:104px;border-radius:16px;background:var(--surface);border:1px solid rgba(var(--ink-rgb),.1);text-align:left;padding:12px 14px;transition:border-color .25s var(--ease),transform .18s var(--ease),box-shadow .25s var(--ease)}
+.thc:active{transform:scale(.97)}
+.thc.on{border-color:var(--gold);box-shadow:inset 0 0 0 .5px var(--gold)}
+.thc .sw{display:flex;gap:5px;align-items:center;width:58px;height:26px;border-radius:13px;padding:0 9px;border:1px solid rgba(127,127,127,.25)}
+.thc .sw i{width:6px;height:6px;border-radius:3px}
+.thc b{position:absolute;left:14px;bottom:13px;font-weight:500;font-size:16px}
+.thc em{position:absolute;right:12px;top:14px;font-style:normal;font-weight:500;font-size:10px;letter-spacing:.6px;color:var(--wgold);padding:3px 7px;border-radius:9px;background:rgba(170,118,29,.16)}
+.thc .ck2{position:absolute;right:12px;bottom:13px;width:20px;height:20px;border-radius:10px;background:var(--gold);opacity:0;transform:scale(.5);transition:opacity .2s,transform .35s cubic-bezier(.3,1.5,.5,1)}
+.thc .ck2::after{content:"";position:absolute;left:7px;top:7px;width:6px;height:6px;border-radius:3px;background:#081431}
+.thc.on .ck2{opacity:1;transform:none}
+.wnote{margin-top:10px;font-size:13px;line-height:18px;color:rgba(var(--ink-rgb),.6)}
+.wnote b{font-weight:500;color:var(--wgold)}
+.wcard{margin-top:14px;border-radius:16px;background:var(--surface);border:1px solid rgba(var(--ink-rgb),.08);padding:14px 16px}
+.wct{font-weight:500;font-size:11px;line-height:14px;letter-spacing:.8px;color:rgba(var(--ink-rgb),.55)}
+.wcard p.wt{margin-top:6px;font-size:14px;line-height:19px;color:rgba(var(--ink-rgb),.8)}
+.wcard p.wt b{font-weight:500;color:var(--ink)}
+.wdis{margin-top:8px;font-size:12px;line-height:16px;color:rgba(var(--ink-rgb),.5)}
+.wdis b{font-weight:500;color:rgba(var(--ink-rgb),.75)}
+.wrow{margin-top:10px;display:flex;gap:8px}
+.wlink{flex:1;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:500;font-size:14px;color:var(--ink);background:rgba(var(--ink-rgb),.06);border:1px solid rgba(var(--ink-rgb),.1);text-decoration:none;transition:transform .18s var(--ease),background-color .2s}
+.wlink:active{transform:scale(.97);background:rgba(var(--ink-rgb),.1)}
+.wlink.g{color:var(--wgold);border-color:rgba(170,118,29,.5)}
+#phone{--wgold:#aa761d}#phone.dk{--wgold:#e3b46a}
 </style>
 </head>
 <body>
@@ -303,6 +364,14 @@ body{background:#050a18}
 const $ = s => document.querySelector(s);
 const root = document.documentElement, phone = $('#phone'), screen = $('#screen');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- theme: dark (default, my pick) or light; ?theme=light|dark in the URL also sets it ---------- */
+const qsTheme=(location.search.match(/[?&]theme=(light|dark)\b/)||[])[1];
+let THEME=qsTheme||(()=>{try{return localStorage.getItem('rq-theme')}catch(e){return null}})()||'dark';
+const LT=()=>THEME==='light';
+function applyTheme(){root.dataset.theme=THEME;phone.classList.toggle('dk',!LT());
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=LT()?'#f7f4ee':'#050a18'}
+function setTheme(t){THEME=t;try{localStorage.setItem('rq-theme',t)}catch(e){}applyTheme()}
+applyTheme();
 
 /* ---------- phones only ----------
    desktops, laptops and tablets get a "scan to open on your phone" screen instead of the quiz.
@@ -317,7 +386,9 @@ if(!isPhone&&!/[?&]preview\b/.test(location.search)){
     <h1>Open this on your phone</h1>
     <p>The quiz is built for mobile. Scan the code with your phone camera to start.</p>
     <div class="qr"><img src="assets/qr.svg" alt="QR code linking to the quiz"></div>
-    <p class="url">shivamkataria324.github.io/risk-profile-quiz-rounded</p></div></div>`);
+    <p class="url">shivamkataria324.github.io/risk-profile-quiz-rounded</p>
+    <p style="margin-top:26px">Want to see the design itself? Open it in Figma.</p>
+    <p style="margin-top:12px;display:flex;gap:10px;justify-content:center"><a class="glink" href="https://www.figma.com/design/oyBymiev3TPsfMC9OYVdg1/?node-id=492-35066" target="_blank" rel="noopener">Figma file ↗</a><a class="glink" href="https://www.figma.com/proto/oyBymiev3TPsfMC9OYVdg1/?node-id=354-199104&starting-point-node-id=354%3A199104" target="_blank" rel="noopener">Figma prototype ↗</a></p></div></div>`);
   return;
 }
 
@@ -417,10 +488,46 @@ let answers=[];
 let current=null;
 function go(name,arg){
   timers.forEach(clearTimeout);timers=[];
-  const render=()=>{screen.className='';screen.innerHTML='';phone.classList.add('dk');phone.classList.toggle('crop',name==='intro');fit();scrollTo(0,0);
-    ({intro,question,analysing,result})[name](arg);current=[name,arg];};
+  const render=()=>{screen.className='';screen.innerHTML='';applyTheme();phone.classList.toggle('crop',name==='intro');fit();scrollTo(0,0);
+    ({welcome,intro,question,analysing,result})[name](arg);current=[name,arg];};
   if(!screen.innerHTML||reduced){render();return}
   screen.classList.add('leaving');setTimeout(render,180);
+}
+
+
+/* ---------- welcome · before the intro: theme, full screen, Figma links ---------- */
+const FIGMA_DESIGN='https://www.figma.com/design/oyBymiev3TPsfMC9OYVdg1/?node-id=492-35066';
+const FIGMA_PROTO='https://www.figma.com/proto/oyBymiev3TPsfMC9OYVdg1/?node-id=354-199104&starting-point-node-id=354%3A199104';
+const thBtnHTML='<button class="thbtn" id="thbtn" aria-label="Theme and setup"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="5.6"/><path d="M7 1.4a5.6 5.6 0 0 1 0 11.2z" fill="currentColor" stroke="none"/></svg></button>';
+function welcome(){
+  const inFS=standalone()||document.fullscreenElement;
+  const fsText=inFS?'You’re already in full screen.':isIOS?'In Safari tap <b>Share</b>, then <b>Add to Home Screen</b>, and open <b>Risk Quiz</b> from your Home Screen.':'Tap <b>Go full screen</b> for the real app feel.';
+  screen.innerHTML=`<div class="col fluid"><div class="wel">
+    <p class="wtag in" style="--i:0">RISK PROFILE · INTERACTIVE PROTOTYPE</p>
+    <h1 class="wh in" style="--i:1">Before you start</h1>
+    <p class="wsub in" style="--i:2">Choose how you’d like to see it. You can switch later from the intro.</p>
+    <div class="wth in" style="--i:3">
+      <button class="thc" data-t="dark"><span class="sw" style="background:#050a18"><i style="background:#3b9bd8"></i><i style="background:#e3b46a"></i><i style="background:#7a2be2"></i></span><em>MY PICK</em><b>Dark</b><i class="ck2"></i></button>
+      <button class="thc" data-t="light"><span class="sw" style="background:#f7f4ee"><i style="background:#3b9bd8"></i><i style="background:#aa761d"></i><i style="background:#7a2be2"></i></span><b>Light</b><i class="ck2"></i></button>
+    </div>
+    <p class="wnote in" style="--i:4"><b>Designer’s note:</b> I personally prefer dark mode.</p>
+    <div class="wcard in" style="--i:5">
+      <p class="wct">BEST IN FULL SCREEN</p>
+      <p class="wt">${fsText}</p>
+      ${inFS?'':`<div class="wrow"><button class="wlink g" id="wfs">${isIOS?'Show me how':'Go full screen'}</button></div>`}
+      <p class="wdis"><b>Heads-up:</b> the screens use <b>Scale to fit</b>, so your browser may show text slightly larger or smaller than in the design.</p>
+    </div>
+    <div class="wcard in" style="--i:6">
+      <p class="wct">SEE THE DESIGN</p>
+      <p class="wt">Open it in Figma, in your browser or the Figma app on your phone.</p>
+      <div class="wrow"><a class="wlink" href="${FIGMA_DESIGN}" target="_blank" rel="noopener">Figma file ↗</a><a class="wlink" href="${FIGMA_PROTO}" target="_blank" rel="noopener">Figma prototype ↗</a></div>
+    </div>
+  </div>
+  <button class="abs btn p istart in" style="--i:7" id="wgo"><span>Start the experience</span>${arrowS}</button></div>`;
+  const mark=()=>screen.querySelectorAll('.thc').forEach(b=>b.classList.toggle('on',b.dataset.t===THEME));mark();
+  screen.querySelectorAll('.thc').forEach(b=>b.onclick=()=>{setTheme(b.dataset.t);mark()});
+  if($('#wfs'))$('#wfs').onclick=goFullscreen;
+  $('#wgo').onclick=()=>go('intro');
 }
 
 /* ---------- intro · Final animation v16 B ----------
@@ -435,11 +542,12 @@ const GLY={
  book:{w:27,r:1.045,c:'#eef0f6',p:[[3.3,3.3],[5.5,3.3],[7.7,3.3],[9.9,3.3],[16.5,3.3],[18.7,3.3],[20.9,3.3],[23.1,3.3],[1.1,5.5],[12.1,5.5],[14.3,5.5],[25.3,5.5],[1.1,7.7],[12.1,7.7],[14.3,7.7],[25.3,7.7],[1.1,9.9],[12.1,9.9],[14.3,9.9],[25.3,9.9],[1.1,12.1],[12.1,12.1],[14.3,12.1],[25.3,12.1],[1.1,14.3],[12.1,14.3],[14.3,14.3],[25.3,14.3],[1.1,16.5],[12.1,16.5],[14.3,16.5],[25.3,16.5],[3.3,18.7],[5.5,18.7],[7.7,18.7],[9.9,18.7],[16.5,18.7],[18.7,18.7],[20.9,18.7],[23.1,18.7],[12.1,20.9],[14.3,20.9]]},
  user:{w:24,r:.95,c:'#eef0f6',p:[[9,1],[11,1],[13,1],[15,1],[7,3],[9,3],[11,3],[13,3],[15,3],[17,3],[7,5],[9,5],[11,5],[13,5],[15,5],[17,5],[7,7],[9,7],[11,7],[13,7],[15,7],[17,7],[9,9],[11,9],[13,9],[15,9],[7,13],[9,13],[11,13],[13,13],[15,13],[17,13],[5,15],[7,15],[9,15],[11,15],[13,15],[15,15],[17,15],[19,15],[3,17],[5,17],[7,17],[9,17],[11,17],[13,17],[15,17],[17,17],[19,17],[21,17],[3,19],[5,19],[7,19],[9,19],[11,19],[13,19],[15,19],[17,19],[19,19],[21,19],[3,21],[5,21],[7,21],[9,21],[11,21],[13,21],[15,21],[17,21],[19,21],[21,21]]},
 };
-const glyph=(k,size)=>{const g=GLY[k];return `<svg width="${size}" height="${size}" viewBox="0 0 ${g.w} ${g.w}" fill="${g.c}">${g.p.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${g.r}"/>`).join('')}</svg>`};
+const glyph=(k,size,col)=>{const g=GLY[k];return `<svg width="${size}" height="${size}" viewBox="0 0 ${g.w} ${g.w}" fill="${col||g.c}">${g.p.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${g.r}"/>`).join('')}</svg>`};
 
 // 01 · blinking circles (44px grid)
 const PASTEL=[[65,102,'#4a2f80',.45],[119,102,'#4a2f80',1],[173,102,'#4a2f80',1],[227,102,'#6e5a33',.7],[281,102,'#6e5a33',.25],[119,156,'#24557a',.25],[227,156,'#24557a',.25],[65,210,'#24557a',.45],[281,210,'#4a2f80',.25],[119,264,'#24557a',.45],[227,264,'#4a2f80',.45],[65,318,'#6e5a33',.45],[119,318,'#24557a',.45],[173,318,'#6e5a33',.7],[227,318,'#6e5a33',.45],[281,318,'#4a2f80',.25]];
 // the four grid circles that become the questions (01 pastel → 04 badge → 05 spiral → 06 gone)
+const PMAP={'#4a2f80':'#d2bfee','#6e5a33':'#ecddbc','#24557a':'#b9d6ea'};const pcol=c=>LT()?(PMAP[c]||c):c;
 const QD=[
  {at:[173,156],pc:'#24557a',po:.7, fill:GOLD,g:'growth',   p5:[191.8,199.8],label:'Goal'},
  {at:[119,210],pc:'#6e5a33',po:.45,fill:BLUE,g:'hourglass',p5:[162.8,209.2],label:'Time horizon'},
@@ -465,12 +573,13 @@ const spring='cubic-bezier(.3,1.45,.5,1)',swift='cubic-bezier(.6,0,.2,1)';
 const tf=(x,y,s)=>`translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFixed(4)})`;
 function annulus(a0,a1){const p=(r,a)=>`${(AC[0]+r*Math.cos(a)).toFixed(2)} ${(AC[1]+r*Math.sin(a)).toFixed(2)}`,big=a1-a0>Math.PI?1:0;
   return `M${p(AR,a0)}A${AR} ${AR} 0 ${big} 1 ${p(AR,a1)}L${p(AI,a1)}A${AI} ${AI} 0 ${big} 0 ${p(AI,a0)}Z`}
+const bandOp=i=>LT()?(i===2?[.18,.1]:[.32,.19]):[.5,.3];
 function bandsSVG(){
   // fitted to the intro dots: 12px outside the outer ring, 10px inside the inner ring, room below the bottom row
   const R=137,I=56,arc=(a0,a1)=>{const p=(r,a)=>`${(AC[0]+r*Math.cos(a)).toFixed(2)} ${(AC[1]+r*Math.sin(a)).toFixed(2)}`,big=a1-a0>Math.PI?1:0;
     return `M${p(R,a0)}A${R} ${R} 0 ${big} 1 ${p(R,a1)}L${p(I,a1)}A${I} ${I} 0 ${big} 0 ${p(I,a0)}Z`};
   const B=[[BLUE,2.97,4.114,.3],[GOLD,4.114,5.199,.3],[PURP,5.199,6.453,.7]];
-  return `<svg class="bands" width="390" height="400" viewBox="0 0 390 400"><defs>${B.map(([c],i)=>`<linearGradient id="bg${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${AC[1]-R}" x2="0" y2="${AC[1]}"><stop offset="0" stop-color="${c}" stop-opacity=".5"/><stop offset=".56" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('')}</defs>${B.map(([c,a0,a1,o],i)=>`<path d="${arc(a0,a1)}" fill="url(#bg${i})" opacity="${o}"/>`).join('')}</svg>`;
+  return `<svg class="bands" width="390" height="400" viewBox="0 0 390 400"><defs>${B.map(([c],i)=>`<linearGradient id="bg${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${AC[1]-R}" x2="0" y2="${AC[1]}"><stop offset="0" stop-color="${c}" stop-opacity="${bandOp(i)[0]}"/><stop offset=".56" stop-color="${c}" stop-opacity="${bandOp(i)[1]}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('')}</defs>${B.map(([c,a0,a1,o],i)=>`<path d="${arc(a0,a1)}" fill="url(#bg${i})" opacity="${o}"/>`).join('')}</svg>`;
 }
 
 function resultBandsSVG(){
@@ -478,7 +587,7 @@ function resultBandsSVG(){
   const arc=(a0,a1)=>{const p=(r,a)=>`${(C[0]+r*Math.cos(a)).toFixed(2)} ${(C[1]+r*Math.sin(a)).toFixed(2)}`,big=a1-a0>Math.PI?1:0;
     return `M${p(R,a0)}A${R} ${R} 0 ${big} 1 ${p(R,a1)}L${p(I,a1)}A${I} ${I} 0 ${big} 0 ${p(I,a0)}Z`};
   const B=[[BLUE,3.08,4.184,.3],[GOLD,4.184,5.240,.3],[PURP,5.240,6.345,.7]]; // band edges midway between the colour groups
-  return `<svg class="rbands" width="390" height="330" viewBox="0 0 390 330"><defs>${B.map(([c],i)=>`<linearGradient id="rbg${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${C[1]-R}" x2="0" y2="${C[1]}"><stop offset="0" stop-color="${c}" stop-opacity=".5"/><stop offset=".56" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('')}${B.map(([c],i)=>`<linearGradient id="rbs${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${C[1]-R}" x2="0" y2="${C[1]}"><stop offset="0" stop-color="${c}"/><stop offset=".55" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('')}</defs>${B.map(([c,a0,a1,o],i)=>`<path d="${arc(a0,a1)}" fill="url(#rbg${i})" opacity="${o}"/>`).join('')}${B.map(([c,a0,a1],i)=>`<path class="rbs" data-b="${'BGP'[i]}" d="${arc(a0,a1)}" fill="none" stroke="url(#rbs${i})" stroke-width="1.5" opacity=".35"/>`).join('')}</svg>`;
+  return `<svg class="rbands" width="390" height="330" viewBox="0 0 390 330"><defs>${B.map(([c],i)=>`<linearGradient id="rbg${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${C[1]-R}" x2="0" y2="${C[1]}"><stop offset="0" stop-color="${c}" stop-opacity="${bandOp(i)[0]}"/><stop offset=".56" stop-color="${c}" stop-opacity="${bandOp(i)[1]}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('')}${B.map(([c],i)=>`<linearGradient id="rbs${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${C[1]-R}" x2="0" y2="${C[1]}"><stop offset="0" stop-color="${c}"/><stop offset=".55" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('')}</defs>${B.map(([c,a0,a1,o],i)=>`<path d="${arc(a0,a1)}" fill="url(#rbg${i})" opacity="${o}"/>`).join('')}${B.map(([c,a0,a1],i)=>`<path class="rbs" data-b="${'BGP'[i]}" d="${arc(a0,a1)}" fill="none" stroke="url(#rbs${i})" stroke-width="1.5" opacity=".35"/>`).join('')}</svg>`;
 }
 
 function intro(skip,heroOnly){
@@ -488,26 +597,27 @@ function intro(skip,heroOnly){
   <canvas id="ht"></canvas>
   <div class="sheet"></div>
   <div class="col" id="icol">
-    <div id="pastel">${PASTEL.map(([x,y,c,o])=>`<i class="pc" style="left:${x}px;top:${y}px;background:${c};opacity:${o}"></i>`).join('')}</div>
+    <div id="pastel">${PASTEL.map(([x,y,c,o])=>`<i class="pc" style="left:${x}px;top:${y}px;background:${pcol(c)};opacity:${o}"></i>`).join('')}</div>
     ${bandsSVG()}
-    ${QD.map((q,i)=>`<div class="q" data-i="${i}"><i class="qp" style="background:${q.pc};opacity:${q.po}"></i><i class="qs" style="background:${q.fill}">${glyph(q.g,24)}</i></div>`).join('')}
+    ${QD.map((q,i)=>`<div class="q" data-i="${i}"><i class="qp" style="background:${pcol(q.pc)};opacity:${q.po}"></i><i class="qs" style="background:${q.fill}">${glyph(q.g,24)}</i></div>`).join('')}
     <i class="ldr" id="ldr"></i>
     ${D07.map((d,i)=>`<i class="sd" data-i="${i}"></i>`).join('')}
     <p class="zlab" id="zlo" style="left:85.3px;top:291px;color:${BLUE}">LOW</p>
     <p class="zlab" id="zhi" style="left:270.7px;top:291px;color:${PURP}">HIGH</p>
     <div class="needle" id="needle">
-      <i style="left:82px;top:66px;width:4px;height:4px;background:rgba(238,240,246,.4)"></i>
-      <i style="left:81.2px;top:54.1px;width:5.7px;height:5.7px;background:rgba(238,240,246,.55)"></i>
-      <i style="left:80.3px;top:42.1px;width:7.3px;height:7.3px;background:rgba(238,240,246,.7)"></i>
-      <i style="left:79.5px;top:30.2px;width:9px;height:9px;background:#e3b46a;box-shadow:0 0 8px rgba(227,180,106,.7)"></i>
+      <i style="left:82px;top:66px;width:4px;height:4px;background:rgba(${LT()?"8,20,49":"238,240,246"},.4)"></i>
+      <i style="left:81.2px;top:54.1px;width:5.7px;height:5.7px;background:rgba(${LT()?"8,20,49":"238,240,246"},.55)"></i>
+      <i style="left:80.3px;top:42.1px;width:7.3px;height:7.3px;background:rgba(${LT()?"8,20,49":"238,240,246"},.7)"></i>
+      <i style="left:79.5px;top:30.2px;width:9px;height:9px;background:${LT()?"#aa761d":"#e3b46a"};box-shadow:0 0 8px ${LT()?"rgba(170,118,29,.7)":"rgba(227,180,106,.7)"}"></i>
     </div>
-    <div class="pivot" id="pivot">${glyph('user',24)}</div>
+    <div class="pivot" id="pivot">${glyph('user',24,LT()?'#081431':null)}</div>
     <div class="fitchip mono" id="fitchip"><i></i><span>YOUR RISK FIT</span></div>
     <h1 class="abs ihead" id="ihead">How comfortable are you with risk?</h1>
     <p class="abs ibody" id="ibody">Quick questions to get a money split that matches your risk.</p>
     <div class="imet" id="imet"><p class="n" style="left:17px" data-c="4">04</p><p class="l" style="left:19px">QUESTIONS</p><i class="dv"></i><p class="n" style="left:188px" data-c="2">02</p><p class="l" style="left:190px">MINUTES</p></div>
     <button class="abs btn p istart" id="start"><span>Start</span>${arrowS}</button>
     ${fsBtnHTML()}
+    ${thBtnHTML}
   </div>`;
   const col=$('#icol'),$$=s=>[...col.querySelectorAll(s)];
   // 1 · the info below staggers in fast, top to bottom, ending on the Start button (a haptic tick as each button lands)
@@ -554,7 +664,7 @@ function intro(skip,heroOnly){
   A($('#pastel'),[{opacity:1},{opacity:0}],{at:Tc,dur:300});
 
   $$('.sd').forEach((el,i)=>{const [x,y]=L[i],r=lo.indexOf(i),j=mo[r],[fx,fy]=M[j],g=quad(L[i]);
-    el.style.borderRadius='3.5px';el.style.background='#e3b46a';
+    el.style.borderRadius='3.5px';el.style.background=LT()?'#aa761d':'#e3b46a';
     // loader appears with the grid and keeps sweeping (so the screen never looks frozen)
     A(el,[{transform:tf(x-7,y-7,0)},{transform:tf(x-7,y-7,ls)}],{at:60+(Math.abs(x-LC[0])+Math.abs(y-LC[1]))*4,dur:360});
     if(!reduced){const sw=el.animate([0,1,2,3,0].map(f=>({opacity:LO[f][i]})),{duration:1600,iterations:Infinity,easing:'linear'});SW.push(sw)}
@@ -593,16 +703,18 @@ function intro(skip,heroOnly){
   if(!heroOnly&&!skip&&!reduced&&navigator.vibrate)later(()=>{try{navigator.vibrate(12)}catch(e){}},Tfull);
 
   const finish=()=>{if(introDone)return;introDone=true;SW.forEach(a=>a.cancel());IA.forEach(a=>{try{a.finish()}catch(e){}});
-    $('#pivot')&&$('#pivot').animate([{boxShadow:'inset 0 0 0 2.5px #e3b46a,0 0 16px rgba(227,180,106,.5)'},{boxShadow:'inset 0 0 0 2.5px #e3b46a,0 0 28px rgba(227,180,106,.75)'},{boxShadow:'inset 0 0 0 2.5px #e3b46a,0 0 16px rgba(227,180,106,.5)'}],{duration:2600,iterations:Infinity,easing:'ease-in-out'})};
+    const pr=LT()?['#aa761d','170,118,29',.32,.5]:['#e3b46a','227,180,106',.5,.75];
+    $('#pivot')&&$('#pivot').animate([{boxShadow:`inset 0 0 0 2.5px ${pr[0]},0 0 16px rgba(${pr[1]},${pr[2]})`},{boxShadow:`inset 0 0 0 2.5px ${pr[0]},0 0 28px rgba(${pr[1]},${pr[3]})`},{boxShadow:`inset 0 0 0 2.5px ${pr[0]},0 0 16px rgba(${pr[1]},${pr[2]})`}],{duration:2600,iterations:Infinity,easing:'ease-in-out'})};
   Promise.all(IA.map(a=>a.finished)).then(finish,()=>{});
   if(heroOnly)SA.forEach(a=>{try{a.finish()}catch(e){}});
   if(skip||reduced)finish();
   // tap the top animation → it plays again from the start; tap the lower part while playing → jump to the end
-  screen.onpointerdown=e=>{if(e.target.closest('#start,#fsbtn'))return;
+  screen.onpointerdown=e=>{if(e.target.closest('#start,#fsbtn,#thbtn'))return;
     const y=(e.clientY+(document.scrollingElement.scrollTop||0))/S;
     if(y<391&&!reduced){const now=Date.now();if(now-(intro.last||0)<350)return;intro.last=now;intro(false,true);return}
     if(!introDone)finish()};
   if($('#fsbtn'))$('#fsbtn').onclick=goFullscreen;
+  $('#thbtn').onclick=()=>{screen.onpointerdown=null;go('welcome')};
   $('#start').onclick=()=>{if(!introDone&&!heroOnly){finish();return}screen.onpointerdown=null;go('question',0)};
   startHalftone();
 }
@@ -617,7 +729,7 @@ function startHalftone(side='both'){
   const draw=t=>{if(!cv.isConnected)return;
     const W=side==='right'?200:VW,dpr=Math.min(2,devicePixelRatio||1),k=S*dpr;
     if(cv.width!==Math.round(W*k)){cv.width=Math.round(W*k);cv.height=Math.round(220*k)}
-    ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,W,220);ctx.fillStyle=side==='right'?'#aa761d':'#e3b46a';
+    ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,W,220);ctx.fillStyle=(side==='right'||LT())?'#aa761d':'#e3b46a';
     let a=HT[2],b=HT[2],e=0;
     if(!reduced){const u=(t%PERIOD)/PERIOD*3,seg=Math.floor(u),f=u-seg;a=HT[seq[seg]];b=HT[seq[seg+1]];e=f*f*(3-2*f)}
     for(let i=0;i<440;i++){const cx=5+10*(i%20),cy=5+10*Math.floor(i/20),d=a[i]+(b[i]-a[i])*e;
@@ -745,16 +857,17 @@ function analysing(){
 const RM=[[124,276,'B'],[128,254,'B'],[139,234,'B'],[157,220,'G'],[178,212,'G'],[200,212,'G'],[222,220,'G'],[239,234,'P'],[250,254,'P'],[254,276,'P'],
  [104,276,'B'],[108,252,'B'],[118,230,'B'],[133,212,'B'],[154,199,'G'],[177,192,'G'],[201,192,'G'],[224,199,'G'],[245,212,'P'],[261,230,'P'],[271,252,'P'],[274,276,'P'],
  [84,276,'B'],[87,253,'B'],[94,231,'B'],[107,211,'B'],[124,194,'B'],[144,181,'G'],[166,174,'G'],[189,171,'G'],[212,174,'G'],[235,181,'G'],[255,194,'P'],[271,211,'P'],[284,231,'P'],[291,253,'P'],[294,276,'P']];
-const RC={B:'#3b9bd8',G:'#e3b46a',P:'#7a2be2'};
+const RC0={B:'#3b9bd8',G:'#e3b46a',P:'#7a2be2'};
 function profileIndex(){
   const score=(answers[0]??1)+(answers[1]??1)+(answers[2]??1)+(answers[3]??1); // 0..11
   return score<=3?0:score<=7?1:2;
 }
 function result(){
   const pi=profileIndex(),P=PROFILES[pi],[eq,debt,gold]=P.mix;
+  const RC=LT()?{...RC0,G:'#aa761d'}:RC0;
   const ang=[-58,0,58][pi];
   const order=RM.map((d,i)=>[i,Math.atan2(d[1]+6-296,d[0]+6-195)]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
-  const leg=[['Equity','#2fc4ad',eq],['Debt','#f07aa6',debt],['Gold','#f7c52b',gold]];  // mix palette kept apart from the meter colours (Figma Chart/Mix tokens)
+  const leg=LT()?[['Equity','#0f9e8a',eq],['Debt','#c8457a',debt],['Gold','#b08a05',gold]]:[['Equity','#2fc4ad',eq],['Debt','#f07aa6',debt],['Gold','#f7c52b',gold]];  // mix palette kept apart from the meter colours (Figma Chart/Mix tokens)
   screen.innerHTML=`<div class="col fluid">
   <button class="abs lead rnd" id="close" aria-label="Close" style="left:24px;top:48px">${LI.close}</button>
   <p class="abs hdr" style="top:60px">RESULT</p>
@@ -762,7 +875,7 @@ function result(){
     ${resultBandsSVG()}
     ${RM.map(([x,y,c],i)=>`<i class="rd" style="left:${x}px;top:${y}px;background:${RC[c]};--d:${order.indexOf(i)*18}ms"></i>`).join('')}
     <div class="rneedle" id="rneedle" style="--a:${ang}deg"><i style="left:193px;top:279px"></i><i style="left:193px;top:266px"></i><i style="left:193px;top:252px"></i><i class="g" style="left:191px;top:237px"></i></div>
-    <div class="rpivot">${glyph('user',22)}</div>
+    <div class="rpivot">${glyph('user',22,LT()?'#081431':null)}</div>
     <p class="rz" style="left:80px;color:#3b9bd8">LOW</p><p class="rz" style="left:287px;color:#7a2be2">HIGH</p>
   </div>
   <p class="abs rkick in" style="--base:${reduced?0:1300}ms;--i:0">YOUR RISK PROFILE</p>
@@ -801,7 +914,7 @@ screen.addEventListener('animationend',e=>{if(e.animationName==='rise')e.target.
 /* deep links: #q1–#q4, #result, #home (intro already settled) */
 const h=location.hash.slice(1).split('&');
 const qm=h.find(p=>/^q[1-4]$/.test(p));
-if(qm)go('question',+qm[1]-1);else if(h.includes('result'))go('result');else if(h.includes('analysing'))go('analysing');else go('intro',h.includes('home'));
+if(qm)go('question',+qm[1]-1);else if(h.includes('result'))go('result');else if(h.includes('analysing'))go('analysing');else if(h.includes('intro')||h.includes('home'))go('intro',h.includes('home'));else go('welcome');
 })();
 </script>
 </body>
