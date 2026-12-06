@@ -75,7 +75,8 @@ body{background:#050a18}
 /* header */
 .lead{left:25px;top:49px;width:40px;height:40px;border-radius:10px;background:var(--surface);border:1px solid rgba(var(--ink-rgb),.1);display:flex;align-items:center;justify-content:center;transition:transform .2s var(--ease),border-color .2s}
 .lead:hover{border-color:rgba(var(--ink-rgb),.22)}
-.lead:active{transform:scale(.94)}
+.lead:active{transform:scale(.94);background-image:linear-gradient(rgba(var(--ink-rgb),.07),rgba(var(--ink-rgb),.07));border-color:rgba(var(--ink-rgb),.25)}
+.lead:active .ic{transform:scale(.84)}
 .lead:hover .ic{transform:translateX(-2px)}
 .lead .ic{width:24px;height:24px;transition:transform .25s var(--ease)}
 .hdr{top:61px;left:0;width:390px;text-align:center;font-weight:500;font-size:14px;line-height:17px;letter-spacing:1.12px;color:rgba(var(--ink-rgb),.55)}
@@ -120,7 +121,11 @@ body{background:#050a18}
 .btn{left:var(--m);width:calc(390px - 2*var(--m));height:56px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 22px;font-weight:500;font-size:16px;transition:transform .18s var(--ease),filter .2s}
 .btn .ic{width:24px;height:24px;transition:transform .3s var(--ease)}
 .btn:hover .ic{transform:translateX(3px)}
-.btn:active{transform:scale(.985)}
+.btn:active{transform:scale(.985);filter:brightness(.9)}
+/* idle arrow nudge (Figma Button / Primary: Default → Nudge every 1.6 s) */
+.btn.istart .ic,.btn.gold .ic{animation:nudge 1.86s var(--ease) 1.6s infinite}
+.btn:hover .ic,.btn:active .ic{animation:none}
+@keyframes nudge{0%,86%,100%{transform:none}93%{transform:translateX(6px)}}
 .btn.p{background:var(--btn-bg);color:var(--btn-fg)}
 .btn.p:hover{filter:brightness(1.08)}
 .btn.s{background:var(--surface);border:1px solid rgba(var(--ink-rgb),.14);color:var(--ink)}
@@ -214,8 +219,11 @@ body{background:#050a18}
 .atitle{left:0;right:0;top:364px;text-align:center;font-weight:500;font-size:26px;line-height:31px;letter-spacing:-.52px}
 .asub{left:0;right:0;top:403px;text-align:center;font-weight:500;font-size:12px;line-height:14px;letter-spacing:.72px;color:rgba(var(--ink-rgb),.6)}
 .alog{left:var(--m);right:var(--m);top:453px;height:168px;border-radius:16px;background:var(--surface);border:1px solid rgba(var(--ink-rgb),.1)}
-.arow{position:absolute;left:20px;right:20px;height:16px;display:flex;align-items:center;gap:8px;font-weight:500;font-size:12px;line-height:14px;letter-spacing:.72px;opacity:0;transform:translateY(6px);transition:opacity .3s var(--ease),transform .4s var(--ease)}
-.arow.on{opacity:1;transform:none}
+.arow{position:absolute;left:20px;right:20px;height:16px;display:flex;align-items:center;gap:8px;font-weight:500;font-size:12px;line-height:14px;letter-spacing:.72px;opacity:.4;transition:opacity .3s var(--ease)}
+.arow b,.arow .ck{opacity:0;transform:translateX(-6px);transition:opacity .22s var(--ease),transform .3s var(--ease)}
+.arow.on{opacity:1}.arow.on b,.arow.on .ck{opacity:1;transform:none}
+.arow.acomp{opacity:0;transform:translateY(6px);transition:opacity .3s var(--ease),transform .4s var(--ease)}.arow.acomp b{opacity:1;transform:none}
+.arow.acomp.on{opacity:1;transform:none}
 .arow span{flex:1;color:rgba(var(--ink-rgb),.55)}
 .arow b{font-weight:500;color:var(--ink)}
 .arow .ck{width:16px;height:16px;flex:none}
@@ -246,7 +254,8 @@ body{background:#050a18}
 .rleg span{display:flex;align-items:center;gap:6px;font-weight:500;font-size:14px;line-height:17px;color:rgba(var(--ink-rgb),.75)}
 .rleg span i{width:8px;height:8px;border-radius:4px}
 .rleg b{display:block;margin-top:9px;font-weight:600;font-size:24px;line-height:28px}
-.rretake{left:var(--m);right:var(--m);height:44px;font-weight:500;font-size:14px;color:rgba(var(--ink-rgb),.7)}
+.rretake{left:var(--m);right:var(--m);height:44px;font-weight:500;font-size:14px;color:rgba(var(--ink-rgb),.7);transition:opacity .1s}
+.rretake:active{opacity:.4}
 .toast{left:50%;bottom:28px;transform:translate(-50%,8px);padding:8px 12px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:9px;letter-spacing:.54px;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease);white-space:nowrap;z-index:5}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
