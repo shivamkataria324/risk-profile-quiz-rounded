@@ -901,7 +901,13 @@ function result(){
     const g=document.createElement('i');g.className='rglow';g.style.cssText=`left:${gx-39}px;top:${gy-39}px;background:${RC[band]}`;$('.rmeter').prepend(g);
     g.animate([{opacity:0},{opacity:.22}],{duration:reduced?1:600,easing:'ease-out',fill:'forwards'})};
   const lightStroke=()=>{const e=screen.querySelector(`.rbs[data-b="${band}"]`);if(e)e.animate([{opacity:.35},{opacity:.27}],{duration:reduced?1:420,easing:'ease-out',fill:'forwards'})};
+  /* after it lands: a looping wave through the lit band, inner ring → outer ring (RM rows: 10 inner, 12 middle, 15 outer) */
+  const ring=i=>i<10?0:i<22?1:2;
+  const wave=()=>screen.querySelectorAll('.rd').forEach((el,i)=>{if(RM[i][2]!==band)return;const rest=`0 0 6px ${RC[band]}99`;
+    el.animate([{transform:'none',boxShadow:rest,filter:'brightness(1)'},{transform:'scale(1.3)',boxShadow:`0 0 14px ${RC[band]}`,filter:'brightness(1.45)',offset:.16},{transform:'none',boxShadow:rest,filter:'brightness(1)',offset:.4},{transform:'none',boxShadow:rest,filter:'brightness(1)'}],
+      {duration:1800,delay:ring(i)*170,iterations:Infinity,easing:'ease-in-out'})});
   later(()=>{lightBand();lightGlow();lightStroke()},reduced?0:1300);
+  if(!reduced)later(wave,1300+700);
   $('#close').onclick=()=>{answers=[];go('intro',true)};
   $('#retake').onclick=()=>{answers=[];go('question',0)};
   $('#plan').onclick=()=>{const t=$('#toast');t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)};
