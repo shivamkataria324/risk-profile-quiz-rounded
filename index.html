@@ -395,8 +395,8 @@ function bandsSVG(){
   return `<svg class="bands" width="390" height="400" viewBox="0 0 390 400"><defs>${B.map(([c],i)=>`<linearGradient id="bg${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${AC[1]-AR}" x2="0" y2="${AC[1]}"><stop offset="0" stop-color="${c}" stop-opacity=".5"/><stop offset=".56" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('')}</defs>${B.map(([c,a0,a1,o],i)=>`<path d="${annulus(a0,a1)}" fill="url(#bg${i})" opacity="${o}"/>`).join('')}</svg>`;
 }
 
-function intro(skip){
-  IA=[];introDone=false;
+function intro(skip,heroOnly){
+  IA=[];introDone=false;const SA=[];
   const qx=(q,s=48)=>[q.at[0]+22-s/2,q.at[1]+22-s/2];
   screen.innerHTML=`
   <canvas id="ht"></canvas>
@@ -425,7 +425,8 @@ function intro(skip){
     <p class="abs hint mono ifoot" id="ifoot">NOT INVESTMENT ADVICE · ANSWERS STAY ON DEVICE</p>
   </div>`;
   const col=$('#icol'),$$=s=>[...col.querySelectorAll(s)];
-  const T={head:350,body:600,q:950,spiral:1850,gather:2550,meter:3000,band:3800,needle:3850,chip:4450,start:4650};
+  const T={head:350,body:600,q:950,spiral:1850,gather:2750,meter:3450,band:4200,needle:4250,chip:4850,start:5050};
+  const AS=(...a)=>SA.push(A(...a));   // sheet (bottom) animations: skipped when only the top replays
 
   /* 01 · circles blink from the very first frame (loops, not part of the skippable timeline) */
   const LV=[.25,.45,.7,1];
@@ -433,12 +434,12 @@ function intro(skip){
     el.animate(seq.map(v=>({opacity:v})),{duration:2200+(k*397)%1300,delay:-((k*613)%2000),iterations:Infinity,easing:'ease-in-out'})});
 
   /* 02–03 · heading, body */
-  A($('#ihead'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.head,dur:650});
-  A($('#ibody'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.body,dur:650});
+  AS($('#ihead'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.head,dur:650});
+  AS($('#ibody'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.body,dur:650});
 
   /* 04 · all 4 questions together: grid circles turn into badges while the row lands below */
-  $$('.badge').forEach((b,i)=>A(b,[{opacity:0,transform:'translateY(10px) scale(.8)'},{opacity:1,transform:'none'}],{at:T.q+i*70,dur:600,ease:spring}));
-  $$('.blab').forEach((b,i)=>A(b,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.q+60+i*70,dur:550}));
+  $$('.badge').forEach((b,i)=>AS(b,[{opacity:0,transform:'translateY(10px) scale(.8)'},{opacity:1,transform:'none'}],{at:T.q+i*70,dur:600,ease:spring}));
+  $$('.blab').forEach((b,i)=>AS(b,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.q+60+i*70,dur:550}));
   $$('.q').forEach((el,i)=>{const q=QD[i],[x,y]=qx(q),C=[195,232];
     A(el,[{transform:tf(x,y,44/48)},{transform:tf(x,y,1)}],{at:T.q+i*70,dur:600,ease:spring});
     A(el.querySelector('.qs'),[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{at:T.q+i*70,dur:420,ease:spring});
@@ -450,23 +451,28 @@ function intro(skip){
     for(let k=0;k<=N;k++){const t=k/N,e=t*t*(3-2*t),a=a0+(a1-a0)*e,r=r0+(r1-r0)*e,s=1+(26/48-1)*e;
       fr.push({transform:tf(C[0]+r*Math.cos(a)-24,C[1]+r*Math.sin(a)-24,s)})}
     A(el,fr,{at:T.spiral+i*40,dur:700,ease:'linear'});
-    const fr2=[];for(let k=0;k<=N;k++){const t=k/N,e=t*t,a=a1+.9*t,r=r1*(1-e),s=26/48+(6/48-26/48)*e;
-      fr2.push({transform:tf(C[0]+r*Math.cos(a)-24,C[1]+r*Math.sin(a)-24,s)})}
-    A(el,fr2,{at:T.gather,dur:450,ease:'linear'});
-    A(el,[{opacity:1},{opacity:0}],{at:T.gather+250,dur:200});
+    /* 06 · the icon melts away during the spiral, then the plain circle swells and breaks into its dots */
+    A(el.querySelector('.qs svg'),[{opacity:1},{opacity:0}],{at:T.spiral+300,dur:350});
+    A(el,[{transform:tf(p5[0]-24,p5[1]-24,26/48)},{transform:tf(p5[0]-24,p5[1]-24,31/48)}],{at:T.gather,dur:240,ease:'ease-out'});
+    A(el,[{opacity:1},{opacity:0}],{at:T.gather+110,dur:200,ease:'ease-in'});
   });
   A($('#pastel'),[{opacity:1},{opacity:.3}],{at:T.spiral,dur:700});
   A($('#pastel'),[{opacity:.3},{opacity:0}],{at:T.gather,dur:450});
-  A($('#imeta'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.spiral+150,dur:600});
+  AS($('#imeta'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.spiral+150,dur:600});
 
   /* 06 · small dots gather · 07 · they fly out into the meter (matched by angle, colour morphs in flight) */
   const ang=(x,y,c)=>{let u=(Math.atan2(y-c[1],x-c[0])*180/Math.PI+180+360)%360;return u>315?u-360:u};
   const src=D06.map((d,i)=>[i,ang(d[0]+4.25,d[1]+4.25,[153,149])]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
   const dst=D07.map((d,i)=>[i,ang(d[0]+7,d[1]+7,[154,196])]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
   const P=(d,w)=>[41+d[0]+w/2-7,83+d[1]+w/2-7];
-  $$('.sd').forEach((el,i)=>{const [x5,y5]=P(D05[i],2),[x6,y6]=P(D06[i],8.5),rank=src.indexOf(i),j=dst[rank],[x7,y7]=P(D07[j],14);
-    A(el,[{transform:tf(x5,y5,2/14)},{transform:tf(x6,y6,8.5/14)}],{at:T.gather+60,dur:480,ease:spring});
-    A(el,[{opacity:0},{opacity:1}],{at:T.gather+60,dur:250});
+  // each small dot starts packed inside the big circle of its colour (sunflower packing), so the circle reads as splitting
+  const grp={G:0,B:1,P:2,K:3},cnt=[0,0,0,0],tot=[0,0,0,0];[...C06].forEach(c=>tot[grp[c]]++);
+  const burst=[...C06].map(c=>{const g=grp[c],k=cnt[g]++,n=tot[g],q=QD[g],cx=q.p5[0]+13,cy=q.p5[1]+13,r=10*Math.sqrt((k+.5)/n),a=k*2.39996+g;
+    return [cx+r*Math.cos(a)-7,cy+r*Math.sin(a)-7,k]});
+  $$('.sd').forEach((el,i)=>{const [bx,by,k]=burst[i],[x6,y6]=P(D06[i],8.5),rank=src.indexOf(i),j=dst[rank],[x7,y7]=P(D07[j],14);
+    A(el,[{transform:tf(bx,by,1/14)},{transform:tf(bx,by,5.5/14)}],{at:T.gather+40+k*12,dur:260,ease:spring});
+    A(el,[{opacity:0},{opacity:1}],{at:T.gather+40+k*12,dur:140});
+    A(el,[{transform:tf(bx,by,5.5/14)},{transform:tf(x6,y6,8.5/14)}],{at:T.gather+330+k*14,dur:560,ease:'cubic-bezier(.3,1.25,.5,1)'});
     A(el,[{transform:tf(x6,y6,8.5/14),backgroundColor:CC[C06[i]]},{transform:tf(x7,y7,1),backgroundColor:CC[C07[j]]}],{at:T.meter+rank*9,dur:820,ease:swift});
   });
   A($('#zlo'),[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{at:T.meter+650,dur:450});
@@ -479,17 +485,21 @@ function intro(skip){
   A(nd,[{transform:'rotate(-90deg)'},{transform:'rotate(7deg)',offset:.72},{transform:'rotate(0deg)'}],{at:T.needle+150,dur:1050,ease:'cubic-bezier(.45,0,.25,1)'});
   [...nd.children].forEach((d,k)=>A(d,[{opacity:0,transform:'scale(0)'},{opacity:1,transform:'none'}],{at:T.needle+150+k*80,dur:380,ease:spring}));
   A($('#fitchip'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{at:T.chip,dur:550});
-  A($('#start'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.start,dur:600});
-  A($('#ifoot'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.start+100,dur:600});
+  AS($('#start'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.start,dur:600});
+  AS($('#ifoot'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.start+100,dur:600});
 
   const finish=()=>{if(introDone)return;introDone=true;IA.forEach(a=>{try{a.finish()}catch(e){}});
     $('#pivot')&&$('#pivot').animate([{boxShadow:'inset 0 0 0 2.5px #e3b46a,0 0 16px rgba(227,180,106,.5)'},{boxShadow:'inset 0 0 0 2.5px #e3b46a,0 0 28px rgba(227,180,106,.75)'},{boxShadow:'inset 0 0 0 2.5px #e3b46a,0 0 16px rgba(227,180,106,.5)'}],{duration:2600,iterations:Infinity,easing:'ease-in-out'})};
   Promise.all(IA.map(a=>a.finished)).then(finish,()=>{});
+  if(heroOnly)SA.forEach(a=>{try{a.finish()}catch(e){}});
   if(skip||reduced)finish();
-  // tap anywhere skips to the end; once settled, Start begins the quiz
-  screen.onpointerdown=e=>{if(!introDone&&!e.target.closest('#start,#fsbtn'))finish()};
+  // tap the top animation → it plays again from the start; tap the lower part while playing → jump to the end
+  screen.onpointerdown=e=>{if(e.target.closest('#start,#fsbtn'))return;
+    const y=(e.clientY+(document.scrollingElement.scrollTop||0))/S;
+    if(y<391&&!reduced){const now=Date.now();if(now-(intro.last||0)<350)return;intro.last=now;intro(false,true);return}
+    if(!introDone)finish()};
   if($('#fsbtn'))$('#fsbtn').onclick=goFullscreen;
-  $('#start').onclick=()=>{if(!introDone){finish();return}screen.onpointerdown=null;go('question',0)};
+  $('#start').onclick=()=>{if(!introDone&&!heroOnly){finish();return}screen.onpointerdown=null;go('question',0)};
   startHalftone();
 }
 
