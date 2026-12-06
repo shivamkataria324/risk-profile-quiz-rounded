@@ -513,8 +513,8 @@ function intro(skip,heroOnly){
   A(nd,[{transform:'rotate(-90deg)'},{transform:'rotate(7deg)',offset:.72},{transform:'rotate(0deg)'}],{at:Tm-100,dur:700,ease:'cubic-bezier(.45,0,.25,1)'});
   [...nd.children].forEach((d,k)=>A(d,[{opacity:0,transform:'scale(0)'},{opacity:1,transform:'none'}],{at:Tm-100+k*50,dur:280,ease:spring}));
   A($('#fitchip'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{at:Tend,dur:380});
-  // hand the eye back down: the Start button glows once as the top finishes
-  A($('#start'),[{boxShadow:'0 0 0 0 rgba(227,180,106,0)'},{boxShadow:'0 0 0 6px rgba(227,180,106,.28)',offset:.4},{boxShadow:'0 0 0 12px rgba(227,180,106,0)'}],{at:Tend+200,dur:900,ease:'ease-out'});
+  // the top has finished: a short haptic, no visual change to the button (Android; needs one tap on the page first)
+  if(!heroOnly&&!skip&&!reduced&&navigator.vibrate)later(()=>{try{navigator.vibrate([16,60,24])}catch(e){}},Tend+200);
   if(!heroOnly&&!skip&&!reduced&&navigator.vibrate)later(()=>{try{navigator.vibrate(12)}catch(e){}},Tfull);
 
   const finish=()=>{if(introDone)return;introDone=true;SW.forEach(a=>a.cancel());IA.forEach(a=>{try{a.finish()}catch(e){}});
