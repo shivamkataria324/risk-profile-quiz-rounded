@@ -428,14 +428,14 @@ function intro(skip,heroOnly){
   const col=$('#icol'),$$=s=>[...col.querySelectorAll(s)];
   // 1 · the info below staggers in fast, top to bottom, ending on the Start button (a haptic tick as each button lands)
   // 2 · then one short continuous move up top: badges pop → swirl in → split into dots → dots fly into the meter → pointer
-  const T={head:0,body:60,card:140,start:250,top:340};
+  const T={head:0,body:60,card:140,start:250,top:700};
   const AS=(...a)=>SA.push(A(...a));   // sheet (bottom) animations: skipped when only the top replays
   const up=[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}];
 
   /* blinking pastel grid (loops) */
   const LV=[.25,.45,.7,1];
   [...$$('.pc'),...$$('.qp')].forEach((el,k)=>{const o=+el.style.opacity,seq=[o,LV[(k*3+1)%4],LV[(k*5+2)%4],o];
-    el.animate(seq.map(v=>({opacity:v})),{duration:1400+(k*397)%900,delay:-((k*613)%1400),iterations:Infinity,easing:'ease-in-out'})});
+    el.animate(seq.map(v=>({opacity:v})),{duration:420+(k*137)%300,delay:-((k*211)%420),iterations:Infinity,easing:'ease-in-out'})});
 
   /* 1 · bottom info, quick stagger */
   AS($('#ihead'),up,{at:T.head,dur:420});
@@ -450,7 +450,7 @@ function intro(skip,heroOnly){
   }
 
   /* 2 · top animation */
-  const t0=heroOnly?150:T.top, Tq=t0, Tsw=t0+220, Tsp=t0+560, Tfly=t0+660, Tend=t0+1250;
+  const t0=T.top, Tq=t0, Tsw=t0+220, Tsp=t0+560, Tfly=t0+660, Tend=t0+1250;
   A($('#pastel'),[{opacity:1},{opacity:0}],{at:Tsw,dur:420});
   $$('.q').forEach((el,i)=>{const q=QD[i],[x,y]=qx(q),C=[195,232];
     // badge pops in place
@@ -470,18 +470,20 @@ function intro(skip,heroOnly){
     A(el,[{opacity:1},{opacity:0}],{at:Tsp+60,dur:140,ease:'ease-in'});
   });
 
-  /* dots: born inside their circle, then fly straight out into the meter (colour morphs in flight) */
-  const ang=(x,y,c)=>{let u=(Math.atan2(y-c[1],x-c[0])*180/Math.PI+180+360)%360;return u>315?u-360:u};
-  const grp={G:0,B:1,P:2,K:3},cnt=[0,0,0,0],tot=[0,0,0,0];[...C06].forEach(c=>tot[grp[c]]++);
-  const burst=[...C06].map(c=>{const g=grp[c],k=cnt[g]++,n=tot[g],q=QD[g],cx=q.p5[0]+13,cy=q.p5[1]+13,r=10*Math.sqrt((k+.5)/n),a=k*2.39996+g;
-    return [cx+r*Math.cos(a)-7,cy+r*Math.sin(a)-7,k]});
-  const src=burst.map((d,i)=>[i,ang(d[0]+7,d[1]+7,[195,232])]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
-  const dst=D07.map((d,i)=>[i,ang(d[0]+7,d[1]+7,[154,196])]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
+  /* dots: the circles break into a small copy of the meter, which then scales up and rises into place
+     (every dot keeps its spot in the meter, so nothing slides sideways; colour settles in flight) */
   const P=(d,w)=>[41+d[0]+w/2-7,83+d[1]+w/2-7];
-  $$('.sd').forEach((el,i)=>{const [bx,by,k]=burst[i],rank=src.indexOf(i),j=dst[rank],[x7,y7]=P(D07[j],14);
-    A(el,[{transform:tf(bx,by,1/14)},{transform:tf(bx,by,5.5/14)}],{at:Tsp+k*8,dur:170,ease:spring});
-    A(el,[{opacity:0},{opacity:1}],{at:Tsp+k*8,dur:100});
-    A(el,[{transform:tf(bx,by,5.5/14),backgroundColor:CC[C06[i]]},{transform:tf(x7,y7,1),backgroundColor:CC[C07[j]]}],{at:Tfly+rank*6,dur:560,ease:'cubic-bezier(.5,0,.15,1)'});
+  const M=D07.map(d=>{const [x,y]=P(d,14);return [x+7,y+7]});
+  const mc=[M.reduce((a,v)=>a+v[0],0)/M.length,M.reduce((a,v)=>a+v[1],0)/M.length];
+  const cc=QD.map(q=>[q.p5[0]+13,q.p5[1]+13]);
+  const cm=[195,cc.reduce((a,v)=>a+v[1],0)/4];
+  const s0=.36,mini=M.map(([x,y])=>[cm[0]+(x-mc[0])*s0,cm[1]+(y-mc[1])*s0]);
+  $$('.sd').forEach((el,i)=>{const [mx,my]=mini[i],[fx,fy]=M[i];
+    let g=0,bd=1e9;cc.forEach((c,k)=>{const d=Math.hypot(c[0]-mx,c[1]-my);if(d<bd){bd=d;g=k}});
+    const c0=QD[g].fill,dl=Math.hypot(mx-cm[0],my-cm[1])*2;
+    A(el,[{transform:tf(mx-7,my-7,0),backgroundColor:c0},{transform:tf(mx-7,my-7,s0*1.15),backgroundColor:c0}],{at:Tsp+dl,dur:180,ease:spring});
+    A(el,[{opacity:0},{opacity:1}],{at:Tsp+dl,dur:90});
+    A(el,[{transform:tf(mx-7,my-7,s0*1.15),backgroundColor:c0},{transform:tf(fx-7,fy-7,1),backgroundColor:CC[C07[i]]}],{at:Tfly,dur:620,ease:'cubic-bezier(.45,0,.15,1)'});
   });
   A($('#zlo'),[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{at:Tfly+420,dur:300});
   A($('#zhi'),[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{at:Tfly+460,dur:300});
