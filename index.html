@@ -579,7 +579,6 @@ function question(qi){
     if(locked)return;locked=true;
     screen.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
     b.classList.add('sel');answers[qi]=+b.dataset.i;
-    if(qi===3&&!navigator.vibrate)iosTick();   // iOS only allows the haptic inside the tap itself
     later(()=>qi<3?go('question',qi+1):go('result'),560);
   });
 }
@@ -590,7 +589,9 @@ function question(qi){
 let hapticEl;
 function iosTick(){try{if(!hapticEl){hapticEl=document.createElement('label');hapticEl.style.cssText='position:fixed;left:-99px;top:0;opacity:0';
   hapticEl.innerHTML='<input type="checkbox" switch>';document.body.appendChild(hapticEl)}hapticEl.click()}catch(e){}}
-function buzz(){if(reduced)return;if(navigator.vibrate)navigator.vibrate([22,70,38]);}
+function buzz(){if(navigator.vibrate)navigator.vibrate([22,70,38]);else iosTick();}   // result arrives: double pulse
+function tapHaptic(){if(navigator.vibrate)navigator.vibrate(12);else iosTick();}     // every button / option tap: light tick
+document.addEventListener('click',e=>{if(e.target.closest('button'))tapHaptic()},true);
 /* ---------- result ---------- */
 function profileIndex(){
   const score=(answers[0]??1)+(answers[1]??1)+(answers[2]??1)+(answers[3]??1); // 0..11
