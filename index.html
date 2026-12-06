@@ -701,10 +701,6 @@ function profileIndex(){
    loader sweeps under a soft gold glow while the answers are logged one by one, then the result */
 const LOG_V=[['SAFETY','INCOME','BALANCE','GROWTH'],['< 1 YR','1–3 YRS','3–7 YRS','7+ YRS'],['SELL ALL','SELL SOME','WAIT','INVEST MORE'],['NEW','BASICS','EXPERT']];
 const LDR_P=[[32,0],[48,0],[64,0],[16,16],[32,16],[48,16],[64,16],[80,16],[0,32],[16,32],[32,32],[48,32],[64,32],[80,32],[96,32],[0,48],[16,48],[32,48],[48,48],[64,48],[80,48],[96,48],[0,64],[16,64],[32,64],[48,64],[64,64],[80,64],[96,64],[16,80],[32,80],[48,80],[64,80],[80,80],[32,96],[48,96],[64,96]];
-const LDR_O=['67,50,33,67,50,33,17,10,67,50,33,17,10,10,10,50,33,17,10,10,10,10,33,17,10,10,10,10,10,10,10,10,10,10,10,10,10',
- '10,100,83,10,100,83,67,50,10,100,83,67,50,33,17,100,83,67,50,33,17,10,83,67,50,33,17,10,10,50,33,17,10,10,17,10,10',
- '10,10,10,10,10,10,10,100,10,10,10,10,100,83,67,10,10,10,100,83,67,50,10,10,100,83,67,50,33,100,83,67,50,33,67,50,33',
- '17,10,10,17,10,10,10,10,17,10,10,10,10,10,10,10,10,10,10,10,10,100,10,10,10,10,10,100,83,10,10,10,100,83,10,100,83'].map(r=>r.split(',').map(v=>v/100));
 function analysing(){
   const rows=[['GOAL',0],['HORIZON',1],['DRAWDOWN',2],['EXPERIENCE',3]].map(([k,i])=>[k,LOG_V[i][answers[i]??1]||LOG_V[i][1]]);
   screen.innerHTML=`<div class="col fluid">
@@ -720,8 +716,10 @@ function analysing(){
     <div class="arow acomp" style="top:133px"><b>COMPUTING PROFILE</b><i class="caret"></i></div>
   </div></div>`;
   const sq=[...screen.querySelectorAll('.aldr i')];
-  sq.forEach((el,i)=>{el.style.opacity=LDR_O[1][i];
-    if(!reduced)el.animate([1,2,3,0,1].map(f=>({opacity:LDR_O[f][i]})),{duration:1400,iterations:Infinity,easing:'linear'})});
+  // soft twinkle, the same as the intro's pastel grid: each dot drifts between 25/45/70/100 % on its own slow beat
+  const TW=[.25,.45,.7,1];
+  sq.forEach((el,k)=>{const o=TW[(k*7)%4];el.style.opacity=o;
+    if(!reduced)el.animate([o,TW[(k*3+1)%4],TW[(k*5+2)%4],o].map(v=>({opacity:v})),{duration:1400+(k*397)%900,delay:-((k*613)%1400),iterations:Infinity,easing:'ease-in-out'})});
   const rs=[...screen.querySelectorAll('.arow')];
   rs.forEach((r,i)=>later(()=>{r.classList.add('on');if(i<4&&navigator.vibrate&&!reduced)try{navigator.vibrate(6)}catch(e){}},500+i*380));
   later(()=>go('result'),500+4*380+1100);
