@@ -233,7 +233,7 @@ body{background:#050a18}
 @keyframes blink{50%{opacity:0}}
 /* result */
 .rmeter{position:absolute;left:0;top:0;width:390px;height:330px;left:50%;margin-left:-195px}
-.rglow{position:absolute;width:160px;height:160px;border-radius:50%;filter:blur(34px);opacity:0;pointer-events:none}
+.rglow{position:absolute;width:160px;height:160px;border-radius:50%;filter:blur(42px);opacity:0;pointer-events:none}
 .rd{position:absolute;width:12px;height:12px;border-radius:6px;opacity:0;transform:scale(0);animation:rdot .42s cubic-bezier(.3,1.45,.5,1) forwards;animation-delay:var(--d)}
 @keyframes rdot{to{opacity:1;transform:none}}
 .rneedle{position:absolute;inset:0;transform-origin:195px 296px;transform:rotate(var(--a));animation:sweep .9s cubic-bezier(.45,0,.25,1) .55s both}
@@ -773,7 +773,7 @@ function result(){
   // soft glow in the band colour, centred on the band's dots
   const lightGlow=()=>{const pts=RM.filter(d=>d[2]===band);const gx=pts.reduce((a,d)=>a+d[0]+6,0)/pts.length,gy=pts.reduce((a,d)=>a+d[1]+6,0)/pts.length;
     const g=document.createElement('i');g.className='rglow';g.style.cssText=`left:${gx-80}px;top:${gy-80}px;background:${RC[band]}`;$('.rmeter').prepend(g);
-    g.animate([{opacity:0,transform:'scale(.6)'},{opacity:.32,transform:'none'}],{duration:reduced?1:600,easing:'ease-out',fill:'forwards'})};
+    g.animate([{opacity:0,transform:'scale(.6)'},{opacity:.14,transform:'none'}],{duration:reduced?1:600,easing:'ease-out',fill:'forwards'})};
   later(()=>{lightBand();lightGlow()},reduced?0:1300);
   $('#close').onclick=()=>{answers=[];go('intro',true)};
   $('#retake').onclick=()=>{answers=[];go('question',0)};
