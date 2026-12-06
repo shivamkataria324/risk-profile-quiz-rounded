@@ -429,25 +429,20 @@ function intro(skip,heroOnly){
   </div>`;
   const col=$('#icol'),$$=s=>[...col.querySelectorAll(s)];
   // 1 · the info below staggers in fast, top to bottom, ending on the Start button (a haptic tick as each button lands)
-  const T={head:0,body:60,card:140,start:250,top:1300};
+  const T={info:0,top:2000};
   const AS=(...a)=>SA.push(A(...a));   // sheet (bottom) animations: skipped when only the top replays
   const up=[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}];
 
   /* blinking pastel grid (loops) */
   const LV=[.25,.45,.7,1];
   [...$$('.pc'),...$$('.qp')].forEach((el,k)=>{const o=+el.style.opacity,seq=[o,LV[(k*3+1)%4],LV[(k*5+2)%4],o];
-    el.animate(seq.map(v=>({opacity:v})),{duration:1000+(k*137)%400,delay:-((k*211)%1000),iterations:Infinity,easing:'ease-in-out'})});
+    el.animate(seq.map(v=>({opacity:v})),{duration:2400+(k*173)%800,delay:-((k*211)%2400),iterations:Infinity,easing:'ease-in-out'})});
 
   /* 1 · bottom info, quick stagger */
-  AS($('#ihead'),up,{at:T.head,dur:420});
-  AS($('#ibody'),up,{at:T.body,dur:420});
-  AS($('#imet'),up,{at:T.card,dur:420});
-  if(!heroOnly)$$('#imet .n').forEach((el,i)=>countUp(el,+el.dataset.c,420,pad,T.card+80+i*60));
-  AS($('#start'),up,{at:T.start,dur:420});
+  ['#ihead','#ibody','#imet','#start'].forEach(id=>AS($(id),up,{at:T.info,dur:600}));
   // haptic as each button lands (Android; browsers only allow it once the page has been tapped)
   if(!heroOnly&&!skip&&!reduced&&navigator.vibrate){
-    later(()=>{try{navigator.vibrate(10)}catch(e){}},T.card+120);
-    later(()=>{try{navigator.vibrate(18)}catch(e){}},T.start+140);
+    later(()=>{try{navigator.vibrate(18)}catch(e){}},T.info+300);
   }
 
   /* 2 · top: loader turns in the middle while the grid blinks → the four questions arrive → they slide into the loader
@@ -480,7 +475,7 @@ function intro(skip,heroOnly){
     el.style.borderRadius='3.5px';el.style.background='#e3b46a';
     // loader appears with the grid and keeps sweeping (so the screen never looks frozen)
     A(el,[{transform:tf(x-7,y-7,0)},{transform:tf(x-7,y-7,ls)}],{at:60+(Math.abs(x-LC[0])+Math.abs(y-LC[1]))*4,dur:360});
-    if(!reduced){const sw=el.animate([0,1,2,3,0].map(f=>({opacity:LO[f][i]})),{duration:600,iterations:Infinity,easing:'linear'});SW.push(sw)}
+    if(!reduced){const sw=el.animate([0,1,2,3,0].map(f=>({opacity:LO[f][i]})),{duration:1600,iterations:Infinity,easing:'linear'});SW.push(sw)}
     else el.style.opacity=1;
     // its question lands → the dot takes that question's colour, fully lit
     AF(el,[{opacity:1,backgroundColor:QD[g].fill}],{at:Tland+g*70,dur:160});
