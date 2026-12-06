@@ -428,7 +428,7 @@ function intro(skip,heroOnly){
   const col=$('#icol'),$$=s=>[...col.querySelectorAll(s)];
   // 1 · the info below staggers in fast, top to bottom, ending on the Start button (a haptic tick as each button lands)
   // 2 · then one short continuous move up top: badges pop → swirl in → split into dots → dots fly into the meter → pointer
-  const T={head:0,body:60,card:140,start:250,top:700};
+  const T={head:0,body:60,card:140,start:250,top:1300};
   const AS=(...a)=>SA.push(A(...a));   // sheet (bottom) animations: skipped when only the top replays
   const up=[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}];
 
@@ -450,7 +450,7 @@ function intro(skip,heroOnly){
   }
 
   /* 2 · top animation */
-  const t0=T.top, Tq=t0, Tsw=t0+220, Tsp=t0+560, Tfly=t0+660, Tend=t0+1250;
+  const t0=T.top, Tq=t0, Tsw=t0+800, Tsp=t0+1140, Tfly=t0+1340, Tend=t0+1930;
   A($('#pastel'),[{opacity:1},{opacity:0}],{at:Tsw,dur:420});
   $$('.q').forEach((el,i)=>{const q=QD[i],[x,y]=qx(q),C=[195,232];
     // badge pops in place
