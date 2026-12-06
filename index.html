@@ -903,12 +903,17 @@ function result(){
   const lightStroke=()=>{const e=screen.querySelector(`.rbs[data-b="${band}"]`);if(e)e.animate([{opacity:.35},{opacity:.27}],{duration:reduced?1:420,easing:'ease-out',fill:'forwards'})};
   /* after it lands: a looping wave through the lit band, inner ring → outer ring (RM rows: 10 inner, 12 middle, 15 outer) */
   const ring=i=>i<10?0:i<22?1:2;
-  const wave=()=>screen.querySelectorAll('.rd').forEach((el,i)=>{if(RM[i][2]!==band)return;const rest=`0 0 6px ${RC[band]}99`;
+  // Light wave: no brightness/blur (muddy on cream). Peak = Chart/Meter/meter-wave + a crisp ring in Opacity/Glow/op-glow-wave (Figma)
+  const WAVE_L={G:['#eba328','235,163,40'],B:['#3b9bd8','59,155,216'],P:['#7a2be2','122,43,226']};
+  const waveLight=()=>screen.querySelectorAll('.rd').forEach((el,i)=>{if(RM[i][2]!==band)return;const rest=`0 0 0 0 rgba(${WAVE_L[band][1]},0),0 0 0 rgba(${WAVE_L[band][1]},0)`,base=RC[band];
+    el.animate([{transform:'none',boxShadow:rest,backgroundColor:base},{transform:'scale(1.3)',boxShadow:`0 0 0 0 rgba(${WAVE_L[band][1]},0),0 0 10px rgba(${WAVE_L[band][1]},.45)`,backgroundColor:WAVE_L[band][0],offset:.16},{transform:'none',boxShadow:rest,backgroundColor:base,offset:.4},{transform:'none',boxShadow:rest,backgroundColor:base}],
+      {duration:1800,delay:ring(i)*170,iterations:Infinity,easing:'ease-in-out'})});
+  const wave=()=>LT()?waveLight():screen.querySelectorAll('.rd').forEach((el,i)=>{if(RM[i][2]!==band)return;const rest=`0 0 6px ${RC[band]}99`;
     el.animate([{transform:'none',boxShadow:rest,filter:'brightness(1)'},{transform:'scale(1.3)',boxShadow:`0 0 14px ${RC[band]}`,filter:'brightness(1.45)',offset:.16},{transform:'none',boxShadow:rest,filter:'brightness(1)',offset:.4},{transform:'none',boxShadow:rest,filter:'brightness(1)'}],
       {duration:1800,delay:ring(i)*170,iterations:Infinity,easing:'ease-in-out'})});
   later(()=>{lightBand();lightGlow();lightStroke()},reduced?0:1300);
   if(!reduced)later(wave,1300+700);
-  $('#close').onclick=()=>{answers=[];go('intro',true)};
+  $('#close').onclick=()=>{answers=[];go('welcome')};
   $('#retake').onclick=()=>{answers=[];go('question',0)};
   $('#plan').onclick=()=>{const t=$('#toast');t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)};
 }
