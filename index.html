@@ -233,6 +233,9 @@ body{background:#050a18}
 @keyframes blink{50%{opacity:0}}
 /* result */
 .rmeter{position:absolute;left:0;top:0;width:390px;height:330px;left:50%;margin-left:-195px}
+.rglow{position:absolute;width:78px;height:78px;border-radius:50%;filter:blur(40px);opacity:0;pointer-events:none}
+.rbands{position:absolute;left:0;top:0;overflow:visible;transform-origin:195px 296px;opacity:0;animation:rbands .6s ease-out .25s forwards}
+@keyframes rbands{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 .rd{position:absolute;width:12px;height:12px;border-radius:6px;opacity:0;transform:scale(0);animation:rdot .42s cubic-bezier(.3,1.45,.5,1) forwards;animation-delay:var(--d)}
 @keyframes rdot{to{opacity:1;transform:none}}
 .rneedle{position:absolute;inset:0;transform-origin:195px 296px;transform:rotate(var(--a));animation:sweep .9s cubic-bezier(.45,0,.25,1) .55s both}
@@ -465,6 +468,14 @@ function annulus(a0,a1){const p=(r,a)=>`${(AC[0]+r*Math.cos(a)).toFixed(2)} ${(A
 function bandsSVG(){
   const B=[[BLUE,3.0352,4.1140,.3],[GOLD,4.1140,5.1986,.3],[PURP,5.1986,6.3896,.7]];
   return `<svg class="bands" width="390" height="400" viewBox="0 0 390 400"><defs>${B.map(([c],i)=>`<linearGradient id="bg${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${AC[1]-AR}" x2="0" y2="${AC[1]}"><stop offset="0" stop-color="${c}" stop-opacity=".5"/><stop offset=".56" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('')}</defs>${B.map(([c,a0,a1,o],i)=>`<path d="${annulus(a0,a1)}" fill="url(#bg${i})" opacity="${o}"/>`).join('')}</svg>`;
+}
+
+function resultBandsSVG(){
+  const C=[195,296],k=12/14,R=AR*k,I=AI*k;
+  const arc=(a0,a1)=>{const p=(r,a)=>`${(C[0]+r*Math.cos(a)).toFixed(2)} ${(C[1]+r*Math.sin(a)).toFixed(2)}`,big=a1-a0>Math.PI?1:0;
+    return `M${p(R,a0)}A${R} ${R} 0 ${big} 1 ${p(R,a1)}L${p(I,a1)}A${I} ${I} 0 ${big} 0 ${p(I,a0)}Z`};
+  const B=[[BLUE,3.0352,4.1140,.3],[GOLD,4.1140,5.1986,.3],[PURP,5.1986,6.3896,.7]];
+  return `<svg class="rbands" width="390" height="330" viewBox="0 0 390 330"><defs>${B.map(([c],i)=>`<linearGradient id="rbg${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${C[1]-R}" x2="0" y2="${C[1]}"><stop offset="0" stop-color="${c}" stop-opacity=".5"/><stop offset=".56" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('')}</defs>${B.map(([c,a0,a1,o],i)=>`<path d="${arc(a0,a1)}" fill="url(#rbg${i})" opacity="${o}"/>`).join('')}</svg>`;
 }
 
 function intro(skip,heroOnly){
@@ -745,6 +756,7 @@ function result(){
   <button class="abs lead rnd" id="close" aria-label="Close" style="left:24px;top:48px">${LI.close}</button>
   <p class="abs hdr" style="top:60px">RESULT</p>
   <div class="rmeter">
+    ${resultBandsSVG()}
     ${RM.map(([x,y,c],i)=>`<i class="rd" style="left:${x}px;top:${y}px;background:${RC[c]};--d:${order.indexOf(i)*18}ms"></i>`).join('')}
     <div class="rneedle" id="rneedle" style="--a:${ang}deg"><i style="left:193px;top:279px"></i><i style="left:193px;top:266px"></i><i style="left:193px;top:252px"></i><i class="g" style="left:191px;top:237px"></i></div>
     <div class="rpivot">${glyph('user',22)}</div>
@@ -769,7 +781,11 @@ function result(){
       // then keep blinking in a loop, intro-style: each dot drifts on its own beat (never below 45 %, so it stays brighter than the bands dimmed to 20 %)
       if(!reduced){const L=[.45,.7,.85,1];el.animate([1,L[(i*3+1)%4],L[(i*5+2)%4],1].map(v=>({opacity:v})),{duration:420+(i*131)%260,delay:550+(i*211)%220,iterations:Infinity,easing:'ease-in-out'})}}
     else el.animate([{opacity:1},{opacity:.2}],{duration:reduced?1:420,easing:'ease-out',fill:'forwards'})});
-  later(lightBand,reduced?0:1300);
+  // subtle glow over the lit band (Figma: 78px ellipse, op-gold-glow 22 %, layer blur 80)
+  const lightGlow=()=>{const pts=RM.filter(d=>d[2]===band),gx=pts.reduce((a,d)=>a+d[0]+6,0)/pts.length,gy=pts.reduce((a,d)=>a+d[1]+6,0)/pts.length;
+    const g=document.createElement('i');g.className='rglow';g.style.cssText=`left:${gx-39}px;top:${gy-39}px;background:${RC[band]}`;$('.rmeter').prepend(g);
+    g.animate([{opacity:0},{opacity:.22}],{duration:reduced?1:600,easing:'ease-out',fill:'forwards'})};
+  later(()=>{lightBand();lightGlow()},reduced?0:1300);
   $('#close').onclick=()=>{answers=[];go('intro',true)};
   $('#retake').onclick=()=>{answers=[];go('question',0)};
   $('#plan').onclick=()=>{const t=$('#toast');t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)};
