@@ -155,7 +155,7 @@ body{background:#050a18}
 .fluid .prog{left:var(--m);right:var(--m)}.fluid .prog i{flex:1;width:auto}
 .fluid .qcol{left:var(--m);right:var(--m);width:auto}.fluid .qtitle{width:auto}
 .fluid .opt{width:100%}
-.fluid .chart{left:var(--m);right:var(--m);width:auto}.fluid .chart .cam{left:calc(50% - 175px);right:auto;width:350px}
+.fluid .chart{left:calc(50% - 175px);right:auto;width:350px}.fluid .chart .cam{left:0;right:auto;width:350px}
 .chart .cap{position:absolute;left:7px;top:18px;z-index:2;font-weight:500;line-height:normal;white-space:nowrap}
 .chart .cap b{display:block;font-weight:500;font-size:14px;line-height:17px;letter-spacing:.08em;color:var(--ink)}
 .chart .cap span{display:block;margin-top:4px;font-size:12px;line-height:14px;letter-spacing:.06em;color:rgba(var(--ink-rgb),.5)}
@@ -758,7 +758,7 @@ function result(){
   <div class="abs rmix in" style="--base:700ms;--i:3">
     <p class="rk">SUGGESTED MIX</p>
     <div class="rbar">${leg.map(([n,c,v],i)=>`<i style="flex:${v} 1 0;background:${c};--d:${1000+i*120}ms"></i>`).join('')}</div>
-    ${leg.map(([n,c,v],i)=>`<div class="rleg" style="left:${18+i*104}px"><span><i style="background:${c}"></i>${n}</span><b data-c="${v}">${v}%</b></div>`).join('')}
+    ${leg.map(([n,c,v],i)=>`<div class="rleg" style="left:${18+i*104}px"><span><i style="background:${c}"></i>${n}</span><b data-c="${v}" style="color:${c}">${v}%</b></div>`).join('')}
   </div>
   <button class="abs btn gold in" style="top:calc(700px + var(--dy));--base:700ms;--i:5" id="plan"><span>See recommended plan</span>${arrowP}</button>
   <button class="abs rretake in" style="top:calc(764px + var(--dy));--base:700ms;--i:6" id="retake">Retake quiz</button></div>`;
