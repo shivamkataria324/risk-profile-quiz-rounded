@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Risk Profile Quiz · Rounded prototype</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,46 +13,50 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--gold:#aa761d;--red:#c8362f;--ease:cubic-bezier(.2,.7,.2,1);--s:1}
-[data-theme=light]{--bg:#f7f4ee;--surface:#fff;--ink:#081431;--ink-rgb:8,20,49;--page:#e6e2d9;--btn-bg:#081431;--btn-fg:#f7f4ee}
-[data-theme=dark]{--bg:#050a18;--surface:#0b1430;--ink:#eef0f6;--ink-rgb:238,240,246;--page:#010309;--btn-bg:#aa761d;--btn-fg:#081431}
+:root{--gold:#aa761d;--red:#c8362f;--ease:cubic-bezier(.2,.7,.2,1);--s:1;--dy:0px;
+  --bg:#f7f4ee;--surface:#fff;--ink:#081431;--ink-rgb:8,20,49;--btn-bg:#081431;--btn-fg:#f7f4ee}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:var(--page);font-family:Rubik,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden;transition:background .4s var(--ease)}
+body{background:var(--bg);font-family:Rubik,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
-[data-theme=light] .ic .d,[data-theme=dark] .ic .l{display:none}
+.ic .d{display:none}
 .ic{display:block;position:relative;flex:none}
 .ic img{display:block;width:100%;height:100%}
 
-/* stage + controls */
-.stage{height:100%;display:flex;flex-direction:column;align-items:center}
-.controls{height:56px;flex:none;width:min(100%,560px);display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px;font-size:10px;letter-spacing:.6px;color:rgba(var(--ink-rgb),.55)}
-.controls .ttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seg{display:flex;border:1px solid rgba(var(--ink-rgb),.14);border-radius:999px;padding:2px;background:rgba(var(--ink-rgb),.03)}
-.seg button{padding:6px 11px;border-radius:999px;font-size:10px;letter-spacing:.6px;color:rgba(var(--ink-rgb),.55);transition:background .25s var(--ease),color .25s}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.ctl-r{display:flex;gap:8px;align-items:center}
-.restart{padding:7px 11px;border:1px solid rgba(var(--ink-rgb),.14);border-radius:999px;font-size:10px;letter-spacing:.6px;color:rgba(var(--ink-rgb),.55)}
-.restart:hover,.seg button:hover{color:var(--ink)}
-.holder{flex:1;width:100%;display:flex;align-items:flex-start;justify-content:center;min-height:0}
-/* full screen mode */
-body.fs .controls{display:none}
-body.fs .holder{align-items:center}
-body.fs{background:var(--bg)}
-.fs-exit{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:20;padding:7px 11px;border-radius:999px;font-size:10px;letter-spacing:.6px;background:rgba(var(--ink-rgb),.08);color:rgba(var(--ink-rgb),.6);backdrop-filter:blur(8px);display:none;opacity:.55;transition:opacity .2s}
-.fs-exit:hover{opacity:1}
-body.fs .fs-exit{display:block}
-.phone-wrap{width:calc(390px*var(--s));height:calc(844px*var(--s));flex:none}
-.phone{width:390px;height:844px;transform:scale(var(--s));transform-origin:0 0;position:relative;overflow:hidden;border-radius:44px;background:var(--bg);border:1px solid rgba(var(--ink-rgb),.12);box-shadow:0 30px 80px -30px rgba(8,20,49,.35);transition:background .4s var(--ease),border-color .4s}
-.phone.full{border-radius:0;border:0;box-shadow:none}
+/* full-screen canvas: the 390-wide design column is scaled to fit, backgrounds run edge to edge,
+   and anything pinned to the bottom of the design follows the bottom of the screen (--dy) */
+#phone{position:fixed;left:0;top:0;transform:scale(var(--s));transform-origin:0 0;overflow:hidden;background:var(--bg)}
+.col{position:absolute;top:0;bottom:0;left:50%;width:390px;margin-left:-195px}
 .abs{position:absolute}
-.grid{position:absolute;top:-1px;width:1px;height:844px;background:rgba(var(--ink-rgb),.05)}
-.time{left:27px;top:15px;font-weight:500;font-size:15px}
-.batt{left:335px;top:19px;width:26px;height:12px;border-radius:3px;background:var(--ink)}
+.grid{position:absolute;top:0;width:1px;height:100%;background:rgba(var(--ink-rgb),.05)}
 #screen{position:absolute;inset:0}
 #screen.leaving{opacity:0;transform:translateY(-6px);transition:opacity .18s ease,transform .18s ease}
 
+/* intro · v16 B */
+.sheet{position:absolute;left:0;right:0;top:391px;bottom:0;background:#fff;border-top:1px solid #e6d9bf}
+#ht{position:absolute;left:0;top:0;width:100%;height:220px;pointer-events:none;opacity:.3}
+.pc{position:absolute;width:44px;height:44px;border-radius:22px}
+.q{position:absolute;left:0;top:0;width:48px;height:48px;will-change:transform}
+.q>i{position:absolute;inset:0;border-radius:24px}
+.q .qs{display:flex;align-items:center;justify-content:center;opacity:0}
+.sd{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:7px;opacity:0;will-change:transform}
+.bands{position:absolute;left:0;top:0;overflow:visible;transform-origin:195px 279px}
+.zlab{position:absolute;font-family:'IBM Plex Mono';font-weight:500;font-size:16px;line-height:21px}
+.pivot{position:absolute;left:169px;top:269px;width:52px;height:52px;border-radius:26px;background:#f7f4ee;box-shadow:inset 0 0 0 2.5px var(--gold),0 0 16px rgba(170,118,29,.32)}
+.pivot svg{position:absolute;left:14px;top:15px}
+.needle{position:absolute;left:111px;top:195px;width:168px;height:168px;transform-origin:84px 84px}
+.needle i{position:absolute;border-radius:50%}
+.fitchip{position:absolute;left:127px;top:335px;width:136px;height:28px;border-radius:14px;background:rgba(var(--ink-rgb),.05);border:1px solid rgba(var(--ink-rgb),.16)}
+.fitchip i{position:absolute;left:12px;top:10px;width:6px;height:6px;border-radius:3px;background:var(--gold)}
+.fitchip span{position:absolute;left:25px;top:6px;font-size:11px;line-height:14px;letter-spacing:.88px;color:rgba(var(--ink-rgb),.85);white-space:nowrap}
+.ihead{left:24px;top:432px;width:342px;text-align:center;font-weight:500;font-size:30px;line-height:36px}
+.ibody{left:24px;top:516px;width:342px;text-align:center;font-size:17px;line-height:20px;color:rgba(var(--ink-rgb),.6)}
+.badge{position:absolute;top:596px;width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center}
+.blab{position:absolute;top:654px;width:100px;text-align:center;font-weight:500;font-size:11px;line-height:13px;color:rgba(var(--ink-rgb),.8);white-space:nowrap}
+.imeta{left:0;width:390px;top:696px;text-align:center;font-size:10px;line-height:13px;color:rgba(var(--ink-rgb),.5)}
+.btn.istart{left:24px;width:342px;top:calc(742px + var(--dy));border-radius:28px;font-size:17px;padding:0 24px}
+.ifoot{top:calc(810px + var(--dy))!important;color:rgba(var(--ink-rgb),.45)!important}
 /* entrance */
 .in{opacity:0;animation:rise .6s var(--ease) forwards;animation-delay:calc(var(--base,0ms) + var(--i,0)*55ms)}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -99,7 +103,7 @@ body.fs .fs-exit{display:block}
 .opt.sel .radio img{opacity:1;transform:none}
 .opt.sel .grip img{opacity:1;transform:none}
 .opt.sel .grip img:nth-child(2){transition-delay:50ms}.opt.sel .grip img:nth-child(3){transition-delay:100ms}
-.hint{left:0;width:390px;top:797px;text-align:center;font-size:9px;letter-spacing:.54px;color:rgba(var(--ink-rgb),.4)}
+.hint{left:0;width:390px;top:calc(797px + var(--dy));text-align:center;font-size:9px;letter-spacing:.54px;color:rgba(var(--ink-rgb),.4)}
 
 /* buttons */
 .btn{left:19px;width:350px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 22px;font-weight:500;font-size:16px;transition:transform .18s var(--ease),filter .2s}
@@ -174,14 +178,10 @@ body.fs .fs-exit{display:block}
 }
 </style>
 </head>
-<body class="fs">
-<div class="stage">
-  <div class="holder"><div class="phone-wrap"><div class="phone" id="phone">
-    <div class="grid" style="left:19px"></div><div class="grid" style="left:369px"></div>
-    <p class="abs time">9:41</p><div class="abs batt"></div>
-    <div id="screen"></div>
-    <div class="abs toast mono" id="toast">END OF PROTOTYPE · TAP RETAKE TO GO AGAIN</div>
-  </div></div></div>
+<body>
+<div id="phone">
+  <div id="screen"></div>
+  <div class="abs toast mono" id="toast">END OF PROTOTYPE · TAP RETAKE TO GO AGAIN</div>
 </div>
 <script src="chart-data.js"></script>
 <script>
@@ -190,28 +190,22 @@ const $ = s => document.querySelector(s);
 const root = document.documentElement, phone = $('#phone'), screen = $('#screen');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- theme ---------- */
-function setTheme(t){root.dataset.theme=t;try{localStorage.setItem('rq-theme',t)}catch(e){}
-  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));}
-setTheme('light');
-
-/* ---------- fit to viewport ---------- */
-function fit(){const fs=document.body.classList.contains('fs'),w=innerWidth,h=innerHeight-(fs?0:56),mobile=w<520;
-  const s=mobile||fs?Math.min(w/390,h/844):Math.min(1,(h-24)/844,(w-32)/390);
-  root.style.setProperty('--s',s);}
+/* ---------- full screen fit ----------
+   scale so the 390×844 design always fits, then grow the canvas to fill the whole viewport:
+   extra width becomes full-bleed background, extra height goes between the content and the bottom-pinned controls */
+let S=1,VW=390,VH=844;
+function fit(){const w=innerWidth,h=innerHeight;S=Math.min(w/390,h/844);VW=w/S;VH=h/S;
+  root.style.setProperty('--s',S);root.style.setProperty('--dy',(VH-844)+'px');
+  phone.style.width=VW+'px';phone.style.height=VH+'px';}
 addEventListener('resize',fit);fit();
-
-/* ---------- full screen (always) ---------- */
-phone.classList.add('full');
-function setFS(){}
-// on Android/desktop, the first tap also asks the browser for true full screen (iOS ignores this)
+// Android / desktop: the first tap also asks for true browser full screen (iOS: add to Home Screen)
 addEventListener('pointerdown',()=>{const el=document.documentElement;
-  try{if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().catch(()=>{})}catch(e){}},{once:true});
+  try{if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}},{once:true});
 
 /* ---------- helpers ---------- */
-const ic = (n,dark=true) => `<span class="ic"><img class="l" src="assets/${n}.svg" alt="">${dark?`<img class="d" src="assets/dark/${n}.svg" alt="">`:''}</span>`;
-const arrowP = `<span class="ic"><img class="l" src="assets/arrow-light.svg" alt=""><img class="d" src="assets/arrow-dark.svg" alt=""></span>`;
-const arrowS = `<span class="ic"><img class="l" src="assets/arrow-dark.svg" alt=""><img class="d" src="assets/arrow-light.svg" alt=""></span>`;
+const ic = n => `<span class="ic"><img class="l" src="assets/${n}.svg" alt=""></span>`;
+const arrowP = `<span class="ic"><img class="l" src="assets/arrow-light.svg" alt=""></span>`;
+const arrowS = `<span class="ic"><img class="l" src="assets/arrow-dark.svg" alt=""></span>`;
 const pad = n => String(n).padStart(2,'0');
 function countUp(el,to,ms,fmt=v=>v,delay=0){
   if(reduced){el.textContent=fmt(to);return}
@@ -250,64 +244,165 @@ function go(name,arg){
   screen.classList.add('leaving');setTimeout(render,180);
 }
 
-/* ---------- intro ---------- */
-function spectrumSVG(){
-  const R=[56,69,82,95,108,121,134],n13=[5,6,7,9,10,11,12];
-  const a1=[.24,.23,.23,.22,.21,.20,.20],a2=[.45,.44,.42,.41,.39,.38,.37],a3=[.75,.73,.70,.68,.66,.63,.61];
-  const z2=[[4,108],[6,113.7],[6,109.6],[8,113.3],[9,114],[9,111.2],[11,113.7]];
-  const rad=d=>d*Math.PI/180,C=(cx,cy,r,o,d,fill='var(--ink)')=>`<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${r}" fill="${fill}" fill-opacity="${o}" style="--d:${d}ms"/>`;
-  let s='';
-  R.forEach((r,k)=>{const n=n13[k];
-    for(let i=0;i<n;i++){const t=i/(n-1);
-      s+=C(175+r*Math.cos(rad(180-48*t)),192-r*Math.sin(rad(180-48*t)),2,a1[k],150+k*40+i*10);
-      s+=C(175+r*Math.cos(rad(48*t)),192-r*Math.sin(rad(48*t)),3,a3[k],650+k*40+(n-i)*10);}
-    const [m,a0]=z2[k];
-    for(let i=0;i<m;i++){const a=a0-(2*a0-180)*i/(m-1);s+=C(175+r*Math.cos(rad(a)),192-r*Math.sin(rad(a)),2.5,a2[k],400+k*40+i*10);}
-  });
-  for(let i=0;i<15;i++){s+=C(151-3.5*i,150.43-6.06*i,1,.35,900+i*18);s+=C(199+3.5*i,150.43-6.06*i,1,.35,900+i*18);}
-  const na=[1,.96,.92,.88,.83,.79,.75,.71,.67,.63,.58];
-  let nd=C(175,192,7,1,1050,'var(--gold)');
-  na.forEach((o,k)=>nd+=C(175,192-10*k,3,o,1100+k*45,'var(--gold)'));
-  return `<svg width="350" height="276" viewBox="0 0 350 276">${s}<g class="needle">${nd}</g></svg>`;
+/* ---------- intro · Final animation v16 B ----------
+   vertical-fade track · gold-ring pivot · dotted pointer · chip label (Figma: Visual Experiment, 304:137352) */
+const GOLD='#e3b46a',BLUE='#3b9bd8',PURP='#7a2be2',INK='#081431';
+const CC={G:GOLD,B:BLUE,P:PURP,K:INK};
+// dot glyphs exported from the Figma icon set (27-box, 2.2 grid / pivot 24-box, 2 grid)
+const GLY={
+ growth:{w:27,r:1.04,c:INK,p:[[18.7,5.5],[20.9,5.5],[23.1,5.5],[25.3,5.5],[23.1,7.7],[25.3,7.7],[20.9,9.9],[25.3,9.9],[5.5,12.1],[18.7,12.1],[3.3,14.3],[7.7,14.3],[16.5,14.3],[1.1,16.5],[9.9,16.5],[14.3,16.5],[12.1,18.7]]},
+ hourglass:{w:27,r:1.045,c:INK,p:[[3.3,1.1],[5.5,1.1],[7.7,1.1],[9.9,1.1],[12.1,1.1],[14.3,1.1],[16.5,1.1],[18.7,1.1],[20.9,1.1],[23.1,1.1],[5.5,3.3],[20.9,3.3],[5.5,5.5],[20.9,5.5],[7.7,7.7],[18.7,7.7],[9.9,9.9],[16.5,9.9],[12.1,12.1],[14.3,12.1],[12.1,14.3],[14.3,14.3],[9.9,16.5],[16.5,16.5],[7.7,18.7],[12.1,18.7],[14.3,18.7],[18.7,18.7],[5.5,20.9],[9.9,20.9],[12.1,20.9],[14.3,20.9],[16.5,20.9],[20.9,20.9],[5.5,23.1],[9.9,23.1],[12.1,23.1],[14.3,23.1],[16.5,23.1],[20.9,23.1],[3.3,25.3],[5.5,25.3],[7.7,25.3],[9.9,25.3],[12.1,25.3],[14.3,25.3],[16.5,25.3],[18.7,25.3],[20.9,25.3],[23.1,25.3]]},
+ chartDown:{w:27,r:1.045,c:'#fff',p:[[3.3,3.3],[5.5,3.3],[3.3,5.5],[5.5,5.5],[3.3,7.7],[5.5,7.7],[9.9,7.7],[12.1,7.7],[3.3,9.9],[5.5,9.9],[9.9,9.9],[12.1,9.9],[3.3,12.1],[5.5,12.1],[9.9,12.1],[12.1,12.1],[16.5,12.1],[18.7,12.1],[3.3,14.3],[5.5,14.3],[9.9,14.3],[12.1,14.3],[16.5,14.3],[18.7,14.3],[3.3,16.5],[5.5,16.5],[9.9,16.5],[12.1,16.5],[16.5,16.5],[18.7,16.5],[23.1,16.5],[25.3,16.5],[3.3,18.7],[5.5,18.7],[9.9,18.7],[12.1,18.7],[16.5,18.7],[18.7,18.7],[23.1,18.7],[25.3,18.7],[1.1,20.9],[3.3,20.9],[5.5,20.9],[7.7,20.9],[9.9,20.9],[12.1,20.9],[14.3,20.9],[16.5,20.9],[18.7,20.9],[20.9,20.9],[23.1,20.9],[25.3,20.9]]},
+ book:{w:27,r:1.045,c:'#eef0f6',p:[[3.3,3.3],[5.5,3.3],[7.7,3.3],[9.9,3.3],[16.5,3.3],[18.7,3.3],[20.9,3.3],[23.1,3.3],[1.1,5.5],[12.1,5.5],[14.3,5.5],[25.3,5.5],[1.1,7.7],[12.1,7.7],[14.3,7.7],[25.3,7.7],[1.1,9.9],[12.1,9.9],[14.3,9.9],[25.3,9.9],[1.1,12.1],[12.1,12.1],[14.3,12.1],[25.3,12.1],[1.1,14.3],[12.1,14.3],[14.3,14.3],[25.3,14.3],[1.1,16.5],[12.1,16.5],[14.3,16.5],[25.3,16.5],[3.3,18.7],[5.5,18.7],[7.7,18.7],[9.9,18.7],[16.5,18.7],[18.7,18.7],[20.9,18.7],[23.1,18.7],[12.1,20.9],[14.3,20.9]]},
+ user:{w:24,r:.95,c:INK,p:[[9,1],[11,1],[13,1],[15,1],[7,3],[9,3],[11,3],[13,3],[15,3],[17,3],[7,5],[9,5],[11,5],[13,5],[15,5],[17,5],[7,7],[9,7],[11,7],[13,7],[15,7],[17,7],[9,9],[11,9],[13,9],[15,9],[7,13],[9,13],[11,13],[13,13],[15,13],[17,13],[5,15],[7,15],[9,15],[11,15],[13,15],[15,15],[17,15],[19,15],[3,17],[5,17],[7,17],[9,17],[11,17],[13,17],[15,17],[17,17],[19,17],[21,17],[3,19],[5,19],[7,19],[9,19],[11,19],[13,19],[15,19],[17,19],[19,19],[21,19],[3,21],[5,21],[7,21],[9,21],[11,21],[13,21],[15,21],[17,21],[19,21],[21,21]]},
+};
+const glyph=(k,size)=>{const g=GLY[k];return `<svg width="${size}" height="${size}" viewBox="0 0 ${g.w} ${g.w}" fill="${g.c}">${g.p.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${g.r}"/>`).join('')}</svg>`};
+
+// 01 · blinking circles (44px grid)
+const PASTEL=[[65,102,'#d2bfee',.45],[119,102,'#d2bfee',1],[173,102,'#d2bfee',1],[227,102,'#ecddbc',.7],[281,102,'#ecddbc',.25],[119,156,'#b9d6ea',.25],[227,156,'#b9d6ea',.25],[65,210,'#b9d6ea',.45],[281,210,'#d2bfee',.25],[119,264,'#b9d6ea',.45],[227,264,'#d2bfee',.45],[65,318,'#ecddbc',.45],[119,318,'#b9d6ea',.45],[173,318,'#ecddbc',.7],[227,318,'#ecddbc',.45],[281,318,'#d2bfee',.25]];
+// the four grid circles that become the questions (01 pastel → 04 badge → 05 spiral → 06 gone)
+const QD=[
+ {at:[173,156],pc:'#b9d6ea',po:.7, fill:GOLD,g:'growth',   p5:[191.8,199.8],label:'Goal'},
+ {at:[119,210],pc:'#ecddbc',po:.45,fill:BLUE,g:'hourglass',p5:[162.8,209.2],label:'Time horizon'},
+ {at:[227,210],pc:'#ecddbc',po:.7, fill:PURP,g:'chartDown',p5:[201.2,228.8],label:'Market drop'},
+ {at:[173,264],pc:'#ecddbc',po:.25,fill:INK, g:'book',     p5:[172.2,238.2],label:'Knowledge'},
+];
+// 37 small dots · 05 seeds (2px) → 06 gathered (8.5px) → 07 meter (14px); positions are inside the "Dots" frame at (41,83)
+const D05=[[160.1,120.7],[162.8,120.7],[165.5,120.7],[157.4,123.4],[160.1,123.4],[162.8,123.4],[165.5,123.4],[177.6,152.4],[125.7,135.5],[128.4,135.5],[160.1,126.1],[162.8,126.1],[174.9,155.1],[177.6,155.1],[180.3,155.1],[125.7,138.2],[128.4,138.2],[131.1,138.2],[162.8,128.8],[174.9,157.8],[177.6,157.8],[180.3,157.8],[125.7,140.9],[128.4,140.9],[131.1,140.9],[143.2,169.9],[145.9,169.9],[177.6,160.5],[180.3,160.5],[128.4,143.6],[140.5,172.6],[143.2,172.6],[145.9,172.6],[148.6,172.6],[140.5,175.3],[143.2,175.3],[145.9,175.3]];
+const D06=[[138.1,109.7],[149.8,109.7],[161.4,109.7],[126.3,121.3],[138.1,121.3],[149.8,121.3],[161.4,121.3],[173.1,121.3],[114.7,133.1],[126.3,133.1],[138.1,133.1],[149.8,133.1],[161.4,133.1],[173.1,133.1],[184.9,133.1],[114.7,144.8],[126.3,144.8],[138.1,144.8],[149.8,144.8],[161.4,144.8],[173.1,144.8],[184.9,144.8],[114.7,156.4],[126.3,156.4],[138.1,156.4],[149.8,156.4],[161.4,156.4],[173.1,156.4],[184.9,156.4],[126.3,168.1],[138.1,168.1],[149.8,168.1],[161.4,168.1],[173.1,168.1],[138.1,179.9],[149.8,179.9],[161.4,179.9]];
+const C06='GGGGGGGPBBGGPPPBBBGPPPBBBKKPPBKKKKKKK';
+const D07=[[74.2,189],[120.8,74.3],[183.4,126],[51.8,189],[78.6,164.1],[133.5,94.8],[186.5,102.4],[220.3,97.1],[29.4,189],[55.1,115.7],[84.7,117.1],[134.4,117.3],[198,83],[227.1,137.5],[253,138],[32.3,162.8],[55.7,162.2],[91.2,142.2],[147,71.4],[202.8,142.2],[238.3,162.2],[261.7,162.8],[41,138],[66.9,137.5],[96,83],[159.6,117.3],[209.3,117.1],[238.9,115.7],[264.6,189],[73.7,97.1],[107.5,102.4],[160.5,94.8],[215.4,164.1],[242.2,189],[110.6,126],[173.2,74.3],[219.8,189]];
+const C07='BGPBBGGPBBBGGPPBBBGPPPBBGGPPPBGGPPGGP';
+const AC=[195,279],AR=131.6,AI=131.6*.4468; // track centre + radii (Figma ellipse arc)
+
+let IA=[],introDone=true,htRAF=0;
+function A(el,frames,o={}){
+  const props=Object.keys(frames[0]).filter(k=>k!=='offset'&&k!=='easing');
+  const seen=el._seen||(el._seen=new Set());const first=props.every(p=>!seen.has(p));props.forEach(p=>seen.add(p));
+  const a=el.animate(frames,{delay:o.at||0,duration:o.dur||500,easing:o.ease||'cubic-bezier(.2,.7,.2,1)',fill:first?'both':'forwards'});
+  IA.push(a);return a;
 }
-const legDots=(r,o,y=4)=>`<svg width="24" height="8">${[0,8,16].map(x=>`<circle cx="${x+3}" cy="${y}" r="${r}" fill="var(--ink)" fill-opacity="${o}"/>`).join('')}</svg>`;
-function intro(){
+const spring='cubic-bezier(.3,1.45,.5,1)',swift='cubic-bezier(.6,0,.2,1)';
+const tf=(x,y,s)=>`translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFixed(4)})`;
+function annulus(a0,a1){const p=(r,a)=>`${(AC[0]+r*Math.cos(a)).toFixed(2)} ${(AC[1]+r*Math.sin(a)).toFixed(2)}`,big=a1-a0>Math.PI?1:0;
+  return `M${p(AR,a0)}A${AR} ${AR} 0 ${big} 1 ${p(AR,a1)}L${p(AI,a1)}A${AI} ${AI} 0 ${big} 0 ${p(AI,a0)}Z`}
+function bandsSVG(){
+  const B=[[BLUE,3.0352,4.1140],[GOLD,4.1140,5.1986],[PURP,5.1986,6.3896]];
+  return `<svg class="bands" width="390" height="400" viewBox="0 0 390 400"><defs>${B.map(([c],i)=>`<linearGradient id="bg${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${AC[1]-AR}" x2="0" y2="${AC[1]}"><stop offset="0" stop-color="${c}" stop-opacity=".32"/><stop offset=".56" stop-color="${c}" stop-opacity=".19"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('')}</defs>${B.map(([c,a0,a1],i)=>`<path d="${annulus(a0,a1)}" fill="url(#bg${i})"/>`).join('')}</svg>`;
+}
+
+function intro(skip){
+  IA=[];introDone=false;
+  const qx=(q,s=48)=>[q.at[0]+22-s/2,q.at[1]+22-s/2];
   screen.innerHTML=`
-  <div class="abs brand in" style="left:0;top:0;--i:0">
-    <i style="left:23px;top:59px"></i><i style="left:33px;top:59px"></i><i style="left:23px;top:69px"></i><i style="left:33px;top:69px;opacity:.3"></i>
-  </div>
-  <p class="abs in" style="left:51px;top:59px;font-weight:500;font-size:17px;--i:0">Meridian</p>
-  <p class="abs mono in" style="left:246px;top:64px;font-size:9px;letter-spacing:.54px;color:rgba(var(--ink-rgb),.5);--i:1">RISK PROFILE · ${root.dataset.theme==='dark'?'DARK':'LIGHT'}</p>
-  <div class="abs card spec in" style="left:19px;top:103px;width:350px;height:276px;--i:1">
-    ${spectrumSVG()}
-    <p class="abs zl fade" style="left:33.86px;top:106.5px;--base:500ms">01</p>
-    <p class="abs zl fade" style="left:164px;top:30.5px;--base:700ms">02</p>
-    <p class="abs zl fade" style="left:295.64px;top:106.5px;--base:900ms">03</p>
-    <div class="abs lg mono" style="left:18.5px">${legDots(2,.24)}CONSERVATIVE</div>
-    <div class="abs lg mono" style="left:141px;color:rgba(var(--ink-rgb),.9)">${legDots(2.5,.45)}BALANCED</div>
-    <div class="abs lg mono" style="left:247.5px">${legDots(3,.75)}AGGRESSIVE</div>
-    <p class="abs mono" style="left:21px;top:17px;font-size:9px;letter-spacing:.54px;color:rgba(var(--ink-rgb),.7)">[ RISK SPECTRUM ]</p>
-    <p class="abs mono" style="left:285px;top:17px;font-size:9px;letter-spacing:.54px;color:var(--gold)">3 MODES</p>
-    <i class="brk" style="left:9px;top:9px;width:10px;height:1px"></i><i class="brk" style="left:9px;top:9px;width:1px;height:10px"></i>
-    <i class="brk" style="left:329px;top:9px;width:10px;height:1px"></i><i class="brk" style="left:338px;top:9px;width:1px;height:10px"></i>
-    <i class="brk" style="left:9px;top:264px;width:10px;height:1px"></i><i class="brk" style="left:9px;top:255px;width:1px;height:10px"></i>
-    <i class="brk" style="left:329px;top:264px;width:10px;height:1px"></i><i class="brk" style="left:338px;top:255px;width:1px;height:10px"></i>
-  </div>
-  <div class="abs in" style="left:23px;top:399px;width:340px;--i:3">
-    <h1 style="font-weight:500;font-size:30px;line-height:1.14;letter-spacing:-.52px;margin-bottom:10px">How comfortable are you with risk?</h1>
-    <p style="font-size:17px;line-height:1.14;letter-spacing:-.52px;color:rgba(var(--ink-rgb),.6)">Answer 4 quick questions and we'll suggest investments that suit you.</p>
-  </div>
-  <div class="abs card metrics in" style="--i:4">
-    <p class="n" style="left:17px" data-c="4">04</p><p class="l mono" style="left:19px">QUESTIONS</p>
-    <i class="v" style="left:116px"></i>
-    <p class="n" style="left:134px" data-c="2">02</p><p class="l mono" style="left:136px">MINUTES</p>
-    <i class="v" style="left:233px"></i>
-    <p class="n" style="left:251px" data-c="3">03</p><p class="l mono" style="left:253px">MODES</p>
-  </div>
-  <button class="abs btn p in" style="top:741px;--i:5" id="start"><span>Start</span>${arrowP}</button>
-  <p class="abs hint mono in" style="--i:6">NOT INVESTMENT ADVICE · ANSWERS STAY ON DEVICE</p>`;
-  screen.querySelectorAll('.metrics .n').forEach((el,i)=>countUp(el,+el.dataset.c,700,pad,450+i*90));
-  $('#start').onclick=()=>go('question',0);
+  <canvas id="ht"></canvas>
+  <div class="sheet"></div>
+  <div class="col" id="icol">
+    <div id="pastel">${PASTEL.map(([x,y,c,o])=>`<i class="pc" style="left:${x}px;top:${y}px;background:${c};opacity:${o}"></i>`).join('')}</div>
+    ${bandsSVG()}
+    ${QD.map((q,i)=>`<div class="q" data-i="${i}"><i class="qp" style="background:${q.pc};opacity:${q.po}"></i><i class="qs" style="background:${q.fill}">${glyph(q.g,24)}</i></div>`).join('')}
+    ${D06.map((d,i)=>`<i class="sd" data-i="${i}" style="background:${CC[C06[i]]}"></i>`).join('')}
+    <p class="zlab" id="zlo" style="left:85.3px;top:291px;color:${BLUE}">LOW</p>
+    <p class="zlab" id="zhi" style="left:270.7px;top:291px;color:${PURP}">HIGH</p>
+    <div class="needle" id="needle">
+      <i style="left:82px;top:66px;width:4px;height:4px;background:rgba(8,20,49,.4)"></i>
+      <i style="left:81.2px;top:54.1px;width:5.7px;height:5.7px;background:rgba(8,20,49,.55)"></i>
+      <i style="left:80.3px;top:42.1px;width:7.3px;height:7.3px;background:rgba(8,20,49,.7)"></i>
+      <i style="left:79.5px;top:30.2px;width:9px;height:9px;background:var(--gold)"></i>
+    </div>
+    <div class="pivot" id="pivot">${glyph('user',24)}</div>
+    <div class="fitchip mono" id="fitchip"><i></i><span>YOUR RISK FIT</span></div>
+    <h1 class="abs ihead" id="ihead">How comfortable are you with risk?</h1>
+    <p class="abs ibody" id="ibody">Answer 4 quick questions and we'll suggest investments that suit you.</p>
+    ${QD.map((q,i)=>`<div class="badge" style="left:${51+80*i}px;background:${q.fill}">${glyph(q.g,26.4)}</div><p class="blab" style="left:${25+80*i}px">${q.label}</p>`).join('')}
+    <p class="abs imeta mono" id="imeta">04 QUESTIONS · ABOUT 2 MIN</p>
+    <button class="abs btn p istart" id="start"><span>Start</span>${arrowP}</button>
+    <p class="abs hint mono ifoot" id="ifoot">NOT INVESTMENT ADVICE · ANSWERS STAY ON DEVICE</p>
+  </div>`;
+  const col=$('#icol'),$$=s=>[...col.querySelectorAll(s)];
+  const T={head:350,body:600,q:950,spiral:1850,gather:2550,meter:3000,band:3800,needle:3850,chip:4450,start:4650};
+
+  /* 01 · circles blink from the very first frame (loops, not part of the skippable timeline) */
+  const LV=[.25,.45,.7,1];
+  [...$$('.pc'),...$$('.qp')].forEach((el,k)=>{const o=+el.style.opacity,seq=[o,LV[(k*3+1)%4],LV[(k*5+2)%4],o];
+    el.animate(seq.map(v=>({opacity:v})),{duration:2200+(k*397)%1300,delay:-((k*613)%2000),iterations:Infinity,easing:'ease-in-out'})});
+
+  /* 02–03 · heading, body */
+  A($('#ihead'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.head,dur:650});
+  A($('#ibody'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.body,dur:650});
+
+  /* 04 · all 4 questions together: grid circles turn into badges while the row lands below */
+  $$('.badge').forEach((b,i)=>A(b,[{opacity:0,transform:'translateY(10px) scale(.8)'},{opacity:1,transform:'none'}],{at:T.q+i*70,dur:600,ease:spring}));
+  $$('.blab').forEach((b,i)=>A(b,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.q+60+i*70,dur:550}));
+  $$('.q').forEach((el,i)=>{const q=QD[i],[x,y]=qx(q),C=[195,232];
+    A(el,[{transform:tf(x,y,44/48)},{transform:tf(x,y,1)}],{at:T.q+i*70,dur:600,ease:spring});
+    A(el.querySelector('.qs'),[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{at:T.q+i*70,dur:420,ease:spring});
+    A(el.querySelector('.qp'),[{opacity:q.po},{opacity:0}],{at:T.q+i*70+200,dur:300});
+    /* 05 · spiral in, 06 · shrink into the centre */
+    const v0=[x+24-C[0],y+24-C[1]],p5=[q.p5[0]+13,q.p5[1]+13],v1=[p5[0]-C[0],p5[1]-C[1]];
+    let a0=Math.atan2(v0[1],v0[0]),a1=Math.atan2(v1[1],v1[0]);while(a1<a0)a1+=Math.PI*2;
+    const r0=Math.hypot(...v0),r1=Math.hypot(...v1),N=10,fr=[];
+    for(let k=0;k<=N;k++){const t=k/N,e=t*t*(3-2*t),a=a0+(a1-a0)*e,r=r0+(r1-r0)*e,s=1+(26/48-1)*e;
+      fr.push({transform:tf(C[0]+r*Math.cos(a)-24,C[1]+r*Math.sin(a)-24,s)})}
+    A(el,fr,{at:T.spiral+i*40,dur:700,ease:'linear'});
+    const fr2=[];for(let k=0;k<=N;k++){const t=k/N,e=t*t,a=a1+.9*t,r=r1*(1-e),s=26/48+(6/48-26/48)*e;
+      fr2.push({transform:tf(C[0]+r*Math.cos(a)-24,C[1]+r*Math.sin(a)-24,s)})}
+    A(el,fr2,{at:T.gather,dur:450,ease:'linear'});
+    A(el,[{opacity:1},{opacity:0}],{at:T.gather+250,dur:200});
+  });
+  A($('#pastel'),[{opacity:1},{opacity:.3}],{at:T.spiral,dur:700});
+  A($('#pastel'),[{opacity:.3},{opacity:0}],{at:T.gather,dur:450});
+  A($('#imeta'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.spiral+150,dur:600});
+
+  /* 06 · small dots gather · 07 · they fly out into the meter (matched by angle, colour morphs in flight) */
+  const ang=(x,y,c)=>{let u=(Math.atan2(y-c[1],x-c[0])*180/Math.PI+180+360)%360;return u>315?u-360:u};
+  const src=D06.map((d,i)=>[i,ang(d[0]+4.25,d[1]+4.25,[153,149])]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
+  const dst=D07.map((d,i)=>[i,ang(d[0]+7,d[1]+7,[154,196])]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
+  const P=(d,w)=>[41+d[0]+w/2-7,83+d[1]+w/2-7];
+  $$('.sd').forEach((el,i)=>{const [x5,y5]=P(D05[i],2),[x6,y6]=P(D06[i],8.5),rank=src.indexOf(i),j=dst[rank],[x7,y7]=P(D07[j],14);
+    A(el,[{transform:tf(x5,y5,2/14)},{transform:tf(x6,y6,8.5/14)}],{at:T.gather+60,dur:480,ease:spring});
+    A(el,[{opacity:0},{opacity:1}],{at:T.gather+60,dur:250});
+    A(el,[{transform:tf(x6,y6,8.5/14),backgroundColor:CC[C06[i]]},{transform:tf(x7,y7,1),backgroundColor:CC[C07[j]]}],{at:T.meter+rank*9,dur:820,ease:swift});
+  });
+  A($('#zlo'),[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{at:T.meter+650,dur:450});
+  A($('#zhi'),[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{at:T.meter+700,dur:450});
+
+  /* 08 · vertical-fade track, gold-ring pivot, dotted pointer sweeps up, chip label, Start */
+  A(col.querySelector('.bands'),[{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{at:T.band,dur:800});
+  A($('#pivot'),[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'none'}],{at:T.needle,dur:600,ease:spring});
+  const nd=$('#needle');
+  A(nd,[{transform:'rotate(-90deg)'},{transform:'rotate(7deg)',offset:.72},{transform:'rotate(0deg)'}],{at:T.needle+150,dur:1050,ease:'cubic-bezier(.45,0,.25,1)'});
+  [...nd.children].forEach((d,k)=>A(d,[{opacity:0,transform:'scale(0)'},{opacity:1,transform:'none'}],{at:T.needle+150+k*80,dur:380,ease:spring}));
+  A($('#fitchip'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{at:T.chip,dur:550});
+  A($('#start'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.start,dur:600});
+  A($('#ifoot'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.start+100,dur:600});
+
+  const finish=()=>{if(introDone)return;introDone=true;IA.forEach(a=>{try{a.finish()}catch(e){}});
+    $('#pivot')&&$('#pivot').animate([{boxShadow:'inset 0 0 0 2.5px #aa761d,0 0 16px rgba(170,118,29,.32)'},{boxShadow:'inset 0 0 0 2.5px #aa761d,0 0 26px rgba(170,118,29,.5)'},{boxShadow:'inset 0 0 0 2.5px #aa761d,0 0 16px rgba(170,118,29,.32)'}],{duration:2600,iterations:Infinity,easing:'ease-in-out'})};
+  Promise.all(IA.map(a=>a.finished)).then(finish,()=>{});
+  if(skip||reduced)finish();
+  // tap anywhere skips to the end; once settled, Start begins the quiz
+  screen.onpointerdown=e=>{if(!introDone&&!e.target.closest('#start'))finish()};
+  $('#start').onclick=()=>{if(!introDone){finish();return}screen.onpointerdown=null;go('question',0)};
+  startHalftone();
+}
+
+/* halftone fade · animated gold dots in both top corners, fading to nothing by 220px (loops, frames 09–10) */
+function startHalftone(){
+  cancelAnimationFrame(htRAF);
+  const cv=$('#ht');if(!cv)return;const ctx=cv.getContext('2d');
+  const draw=t=>{if(!cv.isConnected)return;
+    const W=VW,dpr=Math.min(2,devicePixelRatio||1),k=S*dpr;
+    if(cv.width!==Math.round(W*k)){cv.width=Math.round(W*k);cv.height=Math.round(220*k)}
+    ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,W,220);ctx.fillStyle='#aa761d';
+    const tt=reduced?0:t/1000;
+    for(let gx=0;gx<15;gx++)for(let gy=0;gy<22;gy++){
+      const ex=gx*10+5,y=gy*10+3,rho=Math.hypot(ex*.9,y),base=Math.max(0,1-rho/200);if(base<=0)continue;
+      const wave=.5+.5*Math.sin(rho/15-tt*2.2),d=.3+3.9*Math.pow(base,1.15)*wave;
+      for(const x of [ex,W-ex]){ctx.beginPath();ctx.arc(x,y,d/2,0,Math.PI*2);ctx.fill()}
+    }
+    if(!reduced)htRAF=requestAnimationFrame(draw);};
+  htRAF=requestAnimationFrame(draw);
 }
 
 /* ---------- question ---------- */
@@ -341,7 +436,7 @@ function playChart(){
 }
 function question(qi){
   const q=QS[qi],base=q.chart?(reduced?0:2350):0,top=q.chart?331:135;
-  screen.innerHTML=`
+  screen.innerHTML=`<div class="col"><div class="grid" style="left:19px"></div><div class="grid" style="left:369px"></div>
   <button class="abs lead" id="back" aria-label="Back">${ic('back')}</button>
   <p class="abs hdr mono">RISK PROFILE</p>
   <p class="abs count mono">${pad(qi+1)}/04</p>
@@ -359,10 +454,10 @@ function question(qi){
       </button>`).join('')}
     </div>
   </div>
-  ${q.hint?`<p class="abs hint mono in" style="--base:${base}ms;--i:7">${q.hint}</p>`:''}`;
+  ${q.hint?`<p class="abs hint mono in" style="--base:${base}ms;--i:7">${q.hint}</p>`:''}</div>`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>screen.querySelectorAll('.prog i')[qi].classList.add('on')));
   if(q.chart)playChart();
-  $('#back').onclick=()=>qi?go('question',qi-1):go('intro');
+  $('#back').onclick=()=>qi?go('question',qi-1):go('intro',true);
   let locked=false;
   screen.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(locked)return;locked=true;
@@ -384,7 +479,7 @@ function result(){
   let w='';for(let n=0;n<100;n++){const r=Math.floor(n/10),c=n%10,cls=n<eq?'w-e':n<eq+debt?'w-d':'w-g';
     w+=`<i class="${cls}" style="left:${c*17}px;top:${r*17}px;--d:${700+n*7}ms"></i>`}
   const fs=P.name.length>9?44:54;
-  screen.innerHTML=`
+  screen.innerHTML=`<div class="col"><div class="grid" style="left:19px"></div><div class="grid" style="left:369px"></div>
   <div class="abs half fade" style="--base:150ms"><img src="assets/halftone-corner.svg" alt="" style="width:100%;height:100%;display:block"></div>
   <button class="abs lead" id="close" aria-label="Close">${ic('close')}</button>
   <p class="abs hdr mono">RESULT</p>
@@ -395,7 +490,7 @@ function result(){
   <p class="abs rdesc in" style="--i:3">${P.desc}</p>
   <div class="abs zrow in" style="left:0;top:0;--i:4">${zr}</div>
   <div class="abs card mix in" style="--i:5">
-    <span class="tex ic"><img class="l" src="assets/dot-texture.svg" alt=""><img class="d" src="assets/dark/dot-texture.svg" alt=""></span>
+    <span class="tex ic"><img class="l" src="assets/dot-texture.svg" alt=""></span>
     <p class="cap mono" style="left:17px;color:rgba(var(--ink-rgb),.55)">SUGGESTED MIX</p>
     <p class="cap mono" style="left:278px;color:rgba(var(--ink-rgb),.35)">100 UNITS</p>
     <i class="rule"></i>
@@ -406,25 +501,23 @@ function result(){
       <i class="w-g" style="top:185px"></i><b style="top:171px" data-c="${gold}">${gold}%</b><span style="top:205px">Gold</span>
     </div>
   </div>
-  <button class="abs btn p in" style="top:640px;--i:6" id="plan"><span>See recommended plan</span>${arrowP}</button>
-  <button class="abs btn s in" style="top:704px;--i:7" id="retake"><span>Retake quiz</span>${arrowS}</button>`;
+  <button class="abs btn p in" style="top:calc(640px + var(--dy));--i:6" id="plan"><span>See recommended plan</span>${arrowP}</button>
+  <button class="abs btn s in" style="top:calc(704px + var(--dy));--i:7" id="retake"><span>Retake quiz</span>${arrowS}</button></div>`;
   screen.querySelectorAll('.leg b').forEach((el,i)=>countUp(el,+el.dataset.c,900,v=>v+'%',700+i*120));
   later(()=>screen.querySelectorAll(`.zrow i[data-z="${pi}"]`).forEach(i=>i.classList.add('on')),450);
-  $('#close').onclick=()=>{answers=[];go('intro')};
+  $('#close').onclick=()=>{answers=[];go('intro',true)};
   $('#retake').onclick=()=>{answers=[];go('question',0)};
   $('#plan').onclick=()=>{const t=$('#toast');t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)};
 }
 
-/* theme toggle updates the intro's mode label */
-new MutationObserver(()=>{if(current&&current[0]==='intro'){const p=[...screen.querySelectorAll('p')].find(p=>p.textContent.startsWith('RISK PROFILE ·'));if(p)p.textContent='RISK PROFILE · '+(root.dataset.theme==='dark'?'DARK':'LIGHT')}}).observe(root,{attributes:true,attributeFilter:['data-theme']});
 
 /* release entrance animations so hover/press transforms work afterwards */
 screen.addEventListener('animationend',e=>{if(e.animationName==='rise')e.target.classList.remove('in')});
 
-/* deep links: #q1–#q4, #result, #dark/#light */
+/* deep links: #q1–#q4, #result, #home (intro already settled) */
 const h=location.hash.slice(1).split('&');
 const qm=h.find(p=>/^q[1-4]$/.test(p));
-if(qm)go('question',+qm[1]-1);else if(h.includes('result'))go('result');else go('intro');
+if(qm)go('question',+qm[1]-1);else if(h.includes('result'))go('result');else go('intro',h.includes('home'));
 })();
 </script>
 </body>
