@@ -754,7 +754,7 @@ function result(){
   const pi=profileIndex(),P=PROFILES[pi],[eq,debt,gold]=P.mix;
   const ang=[-58,0,58][pi];
   const order=RM.map((d,i)=>[i,Math.atan2(d[1]+6-296,d[0]+6-195)]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
-  const leg=[['Equity','#2fc4ad',eq],['Debt','#f07aa6',debt],['Gold','#ec8a55',gold]];  // mix palette kept apart from the meter colours (Figma Chart/Mix tokens)
+  const leg=[['Equity','#2fc4ad',eq],['Debt','#f07aa6',debt],['Gold','#f7c52b',gold]];  // mix palette kept apart from the meter colours (Figma Chart/Mix tokens)
   screen.innerHTML=`<div class="col fluid">
   <button class="abs lead rnd" id="close" aria-label="Close" style="left:24px;top:48px">${LI.close}</button>
   <p class="abs hdr" style="top:60px">RESULT</p>
