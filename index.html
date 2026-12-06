@@ -849,7 +849,7 @@ function analysing(){
   const rs=[...screen.querySelectorAll('.arow')];
   rs.forEach((r,i)=>later(()=>{r.classList.add('on');if(i<4&&navigator.vibrate&&!reduced)try{navigator.vibrate(6)}catch(e){}},500+i*380));
   later(()=>go('result'),500+4*380+1100);
-  $('#close').onclick=()=>{answers=[];go('welcome')};
+  $('#close').onclick=()=>{answers=[];history.replaceState(null,'',location.pathname+location.search);go('welcome')};
 }
 
 /* ---------- result (dark flow 8) ---------- */
@@ -913,7 +913,7 @@ function result(){
       {duration:1800,delay:ring(i)*170,iterations:Infinity,easing:'ease-in-out'})});
   later(()=>{lightBand();lightGlow();lightStroke()},reduced?0:1300);
   if(!reduced)later(wave,1300+700);
-  $('#close').onclick=()=>{answers=[];go('welcome')};
+  $('#close').onclick=()=>{answers=[];history.replaceState(null,'',location.pathname+location.search);go('welcome')};
   $('#retake').onclick=()=>{answers=[];go('question',0)};
   $('#plan').onclick=()=>{const t=$('#toast');t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)};
 }
