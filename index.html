@@ -57,7 +57,10 @@ body:has(#phone.dk){background:#050a18}
 .ibody{left:24px;top:516px;width:342px;text-align:center;font-size:17px;line-height:20px;color:rgba(var(--ink-rgb),.6)}
 .badge{position:absolute;top:596px;width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center}
 .blab{position:absolute;top:654px;width:100px;text-align:center;font-weight:500;font-size:11px;line-height:13px;color:rgba(var(--ink-rgb),.8);white-space:nowrap}
-.imeta{left:0;width:390px;top:696px;text-align:center;font-size:10px;line-height:13px;color:rgba(var(--ink-rgb),.5)}
+.imet{position:absolute;left:24px;top:582px;width:342px;height:82px;border-radius:16px;background:rgba(11,20,48,.5);border:1px solid rgba(238,240,246,.12)}
+.imet .n{position:absolute;top:9px;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:30px;line-height:39px;color:#eef0f6}
+.imet .l{position:absolute;top:55px;font-weight:500;font-size:10px;line-height:12px;letter-spacing:.8px;color:rgba(238,240,246,.5)}
+.imet .dv{position:absolute;left:170px;top:0;width:1px;height:80px;background:rgba(238,240,246,.1)}
 .btn.istart{left:24px;width:342px;top:calc(742px + var(--dy));border-radius:28px;font-size:17px;padding:0 24px}
 .ifoot{top:calc(810px + var(--dy))!important;color:rgba(var(--ink-rgb),.45)!important}
 /* entrance */
@@ -418,16 +421,14 @@ function intro(skip,heroOnly){
     <div class="fitchip mono" id="fitchip"><i></i><span>YOUR RISK FIT</span></div>
     <h1 class="abs ihead" id="ihead">How comfortable are you with risk?</h1>
     <p class="abs ibody" id="ibody">Answer 4 quick questions and we'll suggest investments that suit you.</p>
-    ${QD.map((q,i)=>`<div class="badge" style="left:${51+80*i}px;background:${q.fill}">${glyph(q.g,26.4)}</div><p class="blab" style="left:${25+80*i}px">${q.label}</p>`).join('')}
-    <p class="abs imeta mono" id="imeta">04 QUESTIONS · ABOUT 2 MIN</p>
+    <div class="imet" id="imet"><p class="n" style="left:17px" data-c="4">04</p><p class="l" style="left:19px">QUESTIONS</p><i class="dv"></i><p class="n" style="left:188px" data-c="2">02</p><p class="l" style="left:190px">MINUTES</p></div>
     <button class="abs btn p istart" id="start"><span>Start</span>${arrowS}</button>
     ${fsBtnHTML()}
-    <p class="abs hint mono ifoot" id="ifoot">NOT INVESTMENT ADVICE · ANSWERS STAY ON DEVICE</p>
   </div>`;
   const col=$('#icol'),$$=s=>[...col.querySelectorAll(s)];
   // 1 · the info below staggers in fast, top to bottom, ending on the Start button (a haptic tick as each button lands)
   // 2 · then one short continuous move up top: badges pop → swirl in → split into dots → dots fly into the meter → pointer
-  const T={head:0,body:60,badge:130,meta:300,start:340,top:420};
+  const T={head:0,body:60,card:140,start:250,top:340};
   const AS=(...a)=>SA.push(A(...a));   // sheet (bottom) animations: skipped when only the top replays
   const up=[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}];
 
@@ -439,14 +440,12 @@ function intro(skip,heroOnly){
   /* 1 · bottom info, quick stagger */
   AS($('#ihead'),up,{at:T.head,dur:420});
   AS($('#ibody'),up,{at:T.body,dur:420});
-  $$('.badge').forEach((b,i)=>AS(b,[{opacity:0,transform:'translateY(10px) scale(.8)'},{opacity:1,transform:'none'}],{at:T.badge+i*35,dur:420,ease:spring}));
-  $$('.blab').forEach((b,i)=>AS(b,up,{at:T.badge+30+i*35,dur:380}));
-  AS($('#imeta'),up,{at:T.meta,dur:380});
+  AS($('#imet'),up,{at:T.card,dur:420});
+  if(!heroOnly)$$('#imet .n').forEach((el,i)=>countUp(el,+el.dataset.c,420,pad,T.card+80+i*60));
   AS($('#start'),up,{at:T.start,dur:420});
-  AS($('#ifoot'),up,{at:T.start+50,dur:420});
   // haptic as each button lands (Android; browsers only allow it once the page has been tapped)
   if(!heroOnly&&!skip&&!reduced&&navigator.vibrate){
-    [0,1,2,3].forEach(i=>later(()=>{try{navigator.vibrate(8)}catch(e){}},T.badge+i*35+110));
+    later(()=>{try{navigator.vibrate(10)}catch(e){}},T.card+120);
     later(()=>{try{navigator.vibrate(18)}catch(e){}},T.start+140);
   }
 
