@@ -466,8 +466,11 @@ const tf=(x,y,s)=>`translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFi
 function annulus(a0,a1){const p=(r,a)=>`${(AC[0]+r*Math.cos(a)).toFixed(2)} ${(AC[1]+r*Math.sin(a)).toFixed(2)}`,big=a1-a0>Math.PI?1:0;
   return `M${p(AR,a0)}A${AR} ${AR} 0 ${big} 1 ${p(AR,a1)}L${p(AI,a1)}A${AI} ${AI} 0 ${big} 0 ${p(AI,a0)}Z`}
 function bandsSVG(){
-  const B=[[BLUE,3.0352,4.1140,.3],[GOLD,4.1140,5.1986,.3],[PURP,5.1986,6.3896,.7]];
-  return `<svg class="bands" width="390" height="400" viewBox="0 0 390 400"><defs>${B.map(([c],i)=>`<linearGradient id="bg${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${AC[1]-AR}" x2="0" y2="${AC[1]}"><stop offset="0" stop-color="${c}" stop-opacity=".5"/><stop offset=".56" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('')}</defs>${B.map(([c,a0,a1,o],i)=>`<path d="${annulus(a0,a1)}" fill="url(#bg${i})" opacity="${o}"/>`).join('')}</svg>`;
+  // fitted to the intro dots: 12px outside the outer ring, 10px inside the inner ring, room below the bottom row
+  const R=137,I=56,arc=(a0,a1)=>{const p=(r,a)=>`${(AC[0]+r*Math.cos(a)).toFixed(2)} ${(AC[1]+r*Math.sin(a)).toFixed(2)}`,big=a1-a0>Math.PI?1:0;
+    return `M${p(R,a0)}A${R} ${R} 0 ${big} 1 ${p(R,a1)}L${p(I,a1)}A${I} ${I} 0 ${big} 0 ${p(I,a0)}Z`};
+  const B=[[BLUE,2.97,4.114,.3],[GOLD,4.114,5.199,.3],[PURP,5.199,6.453,.7]];
+  return `<svg class="bands" width="390" height="400" viewBox="0 0 390 400"><defs>${B.map(([c],i)=>`<linearGradient id="bg${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${AC[1]-R}" x2="0" y2="${AC[1]}"><stop offset="0" stop-color="${c}" stop-opacity=".5"/><stop offset=".56" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('')}</defs>${B.map(([c,a0,a1,o],i)=>`<path d="${arc(a0,a1)}" fill="url(#bg${i})" opacity="${o}"/>`).join('')}</svg>`;
 }
 
 function resultBandsSVG(){
