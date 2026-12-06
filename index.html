@@ -435,7 +435,7 @@ function intro(skip,heroOnly){
   /* blinking pastel grid (loops) */
   const LV=[.25,.45,.7,1];
   [...$$('.pc'),...$$('.qp')].forEach((el,k)=>{const o=+el.style.opacity,seq=[o,LV[(k*3+1)%4],LV[(k*5+2)%4],o];
-    el.animate(seq.map(v=>({opacity:v})),{duration:420+(k*137)%300,delay:-((k*211)%420),iterations:Infinity,easing:'ease-in-out'})});
+    el.animate(seq.map(v=>({opacity:v})),{duration:1000+(k*137)%400,delay:-((k*211)%1000),iterations:Infinity,easing:'ease-in-out'})});
 
   /* 1 · bottom info, quick stagger */
   AS($('#ihead'),up,{at:T.head,dur:420});
