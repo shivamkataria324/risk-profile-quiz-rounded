@@ -43,6 +43,7 @@ body:has(#phone.dk){background:#050a18}
 .q{position:absolute;left:0;top:0;width:48px;height:48px;will-change:transform}
 .q>i{position:absolute;inset:0;border-radius:24px}
 .q .qs{display:flex;align-items:center;justify-content:center;opacity:0}
+.ldr{position:absolute;left:165px;top:202px;width:60px;height:60px;border-radius:30px;border:2px solid #e3b46a;opacity:0;pointer-events:none}
 .sd{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:7px;opacity:0;will-change:transform}
 .bands{position:absolute;left:0;top:0;overflow:visible;transform-origin:195px 279px}
 .zlab{position:absolute;font-family:'IBM Plex Mono';font-weight:500;font-size:16px;line-height:21px}
@@ -408,7 +409,8 @@ function intro(skip,heroOnly){
     <div id="pastel">${PASTEL.map(([x,y,c,o])=>`<i class="pc" style="left:${x}px;top:${y}px;background:${c};opacity:${o}"></i>`).join('')}</div>
     ${bandsSVG()}
     ${QD.map((q,i)=>`<div class="q" data-i="${i}"><i class="qp" style="background:${q.pc};opacity:${q.po}"></i><i class="qs" style="background:${q.fill}">${glyph(q.g,24)}</i></div>`).join('')}
-    ${D06.map((d,i)=>`<i class="sd" data-i="${i}" style="background:${CC[C06[i]]}"></i>`).join('')}
+    <i class="ldr" id="ldr"></i>
+    ${D07.map((d,i)=>`<i class="sd" data-i="${i}"></i>`).join('')}
     <p class="zlab" id="zlo" style="left:85.3px;top:291px;color:${BLUE}">LOW</p>
     <p class="zlab" id="zhi" style="left:270.7px;top:291px;color:${PURP}">HIGH</p>
     <div class="needle" id="needle">
@@ -427,7 +429,6 @@ function intro(skip,heroOnly){
   </div>`;
   const col=$('#icol'),$$=s=>[...col.querySelectorAll(s)];
   // 1 · the info below staggers in fast, top to bottom, ending on the Start button (a haptic tick as each button lands)
-  // 2 · then one short continuous move up top: badges pop → swirl in → split into dots → dots fly into the meter → pointer
   const T={head:0,body:60,card:140,start:250,top:1300};
   const AS=(...a)=>SA.push(A(...a));   // sheet (bottom) animations: skipped when only the top replays
   const up=[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}];
@@ -449,54 +450,72 @@ function intro(skip,heroOnly){
     later(()=>{try{navigator.vibrate(18)}catch(e){}},T.start+140);
   }
 
-  /* 2 · top animation */
-  const t0=T.top, Tq=t0, Tsw=t0+800, Tsp=t0+1140, Tfly=t0+1340, Tend=t0+1930;
-  A($('#pastel'),[{opacity:1},{opacity:0}],{at:Tsw,dur:420});
-  $$('.q').forEach((el,i)=>{const q=QD[i],[x,y]=qx(q),C=[195,232];
-    // badge pops in place
-    A(el,[{transform:tf(x,y,44/48)},{transform:tf(x,y,1)}],{at:Tq+i*30,dur:300,ease:spring});
-    A(el.querySelector('.qs'),[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{at:Tq+i*30,dur:260,ease:spring});
-    A(el.querySelector('.qp'),[{opacity:q.po},{opacity:0}],{at:Tq+i*30+120,dur:200});
-    // quick swirl toward the centre, shrinking; icon melts away on the way
-    const v0=[x+24-C[0],y+24-C[1]],p5=[q.p5[0]+13,q.p5[1]+13],v1=[p5[0]-C[0],p5[1]-C[1]];
-    let a0=Math.atan2(v0[1],v0[0]),a1=Math.atan2(v1[1],v1[0]);while(a1<a0)a1+=Math.PI*2;
-    const r0=Math.hypot(...v0),r1=Math.hypot(...v1),N=8,fr=[];
-    for(let k=0;k<=N;k++){const t=k/N,e=t*t*(3-2*t),a=a0+(a1-a0)*e,r=r0+(r1-r0)*e,s=1+(26/48-1)*e;
-      fr.push({transform:tf(C[0]+r*Math.cos(a)-24,C[1]+r*Math.sin(a)-24,s)})}
-    A(el,fr,{at:Tsw,dur:340,ease:'linear'});
-    A(el.querySelector('.qs svg'),[{opacity:1},{opacity:0}],{at:Tsw+120,dur:200});
-    // swell + vanish as its dots appear inside it
-    A(el,[{transform:tf(p5[0]-24,p5[1]-24,26/48)},{transform:tf(p5[0]-24,p5[1]-24,31/48)}],{at:Tsp,dur:160,ease:'ease-out'});
-    A(el,[{opacity:1},{opacity:0}],{at:Tsp+60,dur:140,ease:'ease-in'});
+  /* 2 · top: loader turns in the middle while the grid blinks → the four questions arrive → they slide into the loader
+     and light it in their colours → the same 37 loader dots unroll into the meter (one move, no gather / scatter) */
+  const t0=T.top, Tc=t0+800, Tland=Tc+300, Tfull=Tland+3*70+160, Tun=Tfull+180, Tm=Tun+700, Tend=Tm+500;
+  const LC=[195,232],LK=.42;   // loader centre (the grid's middle slot) and its scale (Figma loader is 108px)
+  // Figma "Loader claude dark": 37 rounded squares (12px, 16px pitch) + the opacity of each in its 4 sweep frames
+  const LP=[[32,0],[48,0],[64,0],[16,16],[32,16],[48,16],[64,16],[80,16],[0,32],[16,32],[32,32],[48,32],[64,32],[80,32],[96,32],[0,48],[16,48],[32,48],[48,48],[64,48],[80,48],[96,48],[0,64],[16,64],[32,64],[48,64],[64,64],[80,64],[96,64],[16,80],[32,80],[48,80],[64,80],[80,80],[32,96],[48,96],[64,96]];
+  const LO=['67,50,33,67,50,33,17,10,67,50,33,17,10,10,10,50,33,17,10,10,10,10,33,17,10,10,10,10,10,10,10,10,10,10,10,10,10',
+            '10,100,83,10,100,83,67,50,10,100,83,67,50,33,17,100,83,67,50,33,17,10,83,67,50,33,17,10,10,50,33,17,10,10,17,10,10',
+            '10,10,10,10,10,10,10,100,10,10,10,10,100,83,67,10,10,10,100,83,67,50,10,10,100,83,67,50,33,100,83,67,50,33,67,50,33',
+            '17,10,10,17,10,10,10,10,17,10,10,10,10,10,10,10,10,10,10,10,10,100,10,10,10,10,10,100,83,10,10,10,100,83,10,100,83'].map(r=>r.split(',').map(v=>v/100));
+  const L=LP.map(([x,y])=>[LC[0]+(x+6-54)*LK,LC[1]+(y+6-54)*LK]);
+  const ls=12*LK/14;                                   // loader square size, as a scale of the 14px meter dot
+  // which question lights which part of the loader: top Goal, left Time horizon, right Market drop, bottom Knowledge
+  const quad=([x,y])=>{const dx=x-LC[0],dy=y-LC[1];return Math.abs(dy)>=Math.abs(dx)?(dy<=0?0:3):(dx<0?1:2)};
+  // unroll: loader dots in turn from the bottom, clockwise → meter dots left to right (neighbours stay neighbours)
+  const P=(d,w)=>[41+d[0]+w/2,83+d[1]+w/2];
+  const M=D07.map(d=>P(d,14));
+  const deg=(p,c)=>Math.atan2(p[1]-c[1],p[0]-c[0])*180/Math.PI;
+  const lo=L.map((p,i)=>[i,(deg(p,LC)-90+720)%360,Math.hypot(p[0]-LC[0],p[1]-LC[1])]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(a=>a[0]);
+  const mo=M.map((p,j)=>[j,(deg(p,AC)+360)%360,Math.hypot(p[0]-AC[0],p[1]-AC[1])]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(a=>a[0]);
+  const SW=[];
+  const AF=(el,fr,o)=>{const a=el.animate(fr,{delay:o.at,duration:o.dur,easing:o.ease||'ease-out',fill:'forwards'});IA.push(a);return a};
+
+  // the grid fades away once the questions start moving
+  A($('#pastel'),[{opacity:1},{opacity:0}],{at:Tc,dur:300});
+
+  $$('.sd').forEach((el,i)=>{const [x,y]=L[i],r=lo.indexOf(i),j=mo[r],[fx,fy]=M[j],g=quad(L[i]);
+    el.style.borderRadius='3.5px';el.style.background='#e3b46a';
+    // loader appears with the grid and keeps sweeping (so the screen never looks frozen)
+    A(el,[{transform:tf(x-7,y-7,0)},{transform:tf(x-7,y-7,ls)}],{at:60+(Math.abs(x-LC[0])+Math.abs(y-LC[1]))*4,dur:360});
+    if(!reduced){const sw=el.animate([0,1,2,3,0].map(f=>({opacity:LO[f][i]})),{duration:600,iterations:Infinity,easing:'linear'});SW.push(sw)}
+    else el.style.opacity=1;
+    // its question lands → the dot takes that question's colour, fully lit
+    AF(el,[{opacity:1,backgroundColor:QD[g].fill}],{at:Tland+g*70,dur:160});
+    later(()=>SW[i]&&SW[i].cancel(),Tland+g*70+160);
+    // one move into the meter: grow, round off, settle into the meter colour
+    AF(el,[{transform:tf(x-7,y-7,ls),borderRadius:'3.5px',backgroundColor:QD[g].fill},{transform:tf(fx-7,fy-7,1),borderRadius:'7px',backgroundColor:CC[C07[j]]}],{at:Tun+r*4,dur:700,ease:'cubic-bezier(.5,0,.2,1)'});
+  });
+  // brief pulse when the loader is fully lit (all four answers "in")
+  A(col.querySelector('#ldr'),[{opacity:0,transform:'scale(.6)'},{opacity:.55,transform:'scale(1)',offset:.35},{opacity:0,transform:'scale(1.5)'}],{at:Tfull-120,dur:520,ease:'ease-out'});
+
+  // the four questions arrive in their slots, hold, then slide into the loader and shrink away
+  $$('.q').forEach((el,i)=>{const q=QD[i],[x,y]=qx(q);
+    A(el,[{transform:tf(x,y,44/48)},{transform:tf(x,y,1)}],{at:t0+i*60,dur:420,ease:spring});
+    A(el.querySelector('.qs'),[{opacity:0},{opacity:1}],{at:t0+i*60,dur:200});
+    A(el.querySelector('.qp'),[{opacity:q.po},{opacity:0}],{at:t0+i*60+120,dur:200});
+    const dx=[0,-1,1,0][i]*12,dy=[-1,0,0,1][i]*12;
+    A(el,[{transform:tf(x,y,1)},{transform:tf(LC[0]+dx-24,LC[1]+dy-24,.18)}],{at:Tc+i*70,dur:300,ease:'cubic-bezier(.6,0,.3,1)'});
+    A(el.querySelector('.qs svg'),[{opacity:1},{opacity:0}],{at:Tc+i*70,dur:150});
+    A(el,[{opacity:1},{opacity:0}],{at:Tc+i*70+220,dur:100});
   });
 
-  /* dots: the circles break into a small copy of the meter, which then scales up and rises into place
-     (every dot keeps its spot in the meter, so nothing slides sideways; colour settles in flight) */
-  const P=(d,w)=>[41+d[0]+w/2-7,83+d[1]+w/2-7];
-  const M=D07.map(d=>{const [x,y]=P(d,14);return [x+7,y+7]});
-  const mc=[M.reduce((a,v)=>a+v[0],0)/M.length,M.reduce((a,v)=>a+v[1],0)/M.length];
-  const cc=QD.map(q=>[q.p5[0]+13,q.p5[1]+13]);
-  const cm=[195,cc.reduce((a,v)=>a+v[1],0)/4];
-  const s0=.36,mini=M.map(([x,y])=>[cm[0]+(x-mc[0])*s0,cm[1]+(y-mc[1])*s0]);
-  $$('.sd').forEach((el,i)=>{const [mx,my]=mini[i],[fx,fy]=M[i];
-    let g=0,bd=1e9;cc.forEach((c,k)=>{const d=Math.hypot(c[0]-mx,c[1]-my);if(d<bd){bd=d;g=k}});
-    const c0=QD[g].fill,dl=Math.hypot(mx-cm[0],my-cm[1])*2;
-    A(el,[{transform:tf(mx-7,my-7,0),backgroundColor:c0},{transform:tf(mx-7,my-7,s0*1.15),backgroundColor:c0}],{at:Tsp+dl,dur:180,ease:spring});
-    A(el,[{opacity:0},{opacity:1}],{at:Tsp+dl,dur:90});
-    A(el,[{transform:tf(mx-7,my-7,s0*1.15),backgroundColor:c0},{transform:tf(fx-7,fy-7,1),backgroundColor:CC[C07[i]]}],{at:Tfly,dur:620,ease:'cubic-bezier(.45,0,.15,1)'});
-  });
-  A($('#zlo'),[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{at:Tfly+420,dur:300});
-  A($('#zhi'),[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{at:Tfly+460,dur:300});
-
-  /* track, gold-ring pivot, dotted pointer sweeps up, chip */
-  A(col.querySelector('.bands'),[{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{at:Tfly+380,dur:500});
-  A($('#pivot'),[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'none'}],{at:Tfly+420,dur:420,ease:spring});
+  /* the meter's frame settles round the dots: track, LOW / HIGH, gold-ring pivot, pointer, chip */
+  A(col.querySelector('.bands'),[{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{at:Tm-250,dur:500});
+  A($('#zlo'),[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{at:Tm-150,dur:300});
+  A($('#zhi'),[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{at:Tm-100,dur:300});
+  A($('#pivot'),[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'none'}],{at:Tm-200,dur:420,ease:spring});
   const nd=$('#needle');
-  A(nd,[{transform:'rotate(-90deg)'},{transform:'rotate(7deg)',offset:.72},{transform:'rotate(0deg)'}],{at:Tfly+500,dur:700,ease:'cubic-bezier(.45,0,.25,1)'});
-  [...nd.children].forEach((d,k)=>A(d,[{opacity:0,transform:'scale(0)'},{opacity:1,transform:'none'}],{at:Tfly+500+k*50,dur:280,ease:spring}));
+  A(nd,[{transform:'rotate(-90deg)'},{transform:'rotate(7deg)',offset:.72},{transform:'rotate(0deg)'}],{at:Tm-100,dur:700,ease:'cubic-bezier(.45,0,.25,1)'});
+  [...nd.children].forEach((d,k)=>A(d,[{opacity:0,transform:'scale(0)'},{opacity:1,transform:'none'}],{at:Tm-100+k*50,dur:280,ease:spring}));
   A($('#fitchip'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{at:Tend,dur:380});
+  // hand the eye back down: the Start button glows once as the top finishes
+  A($('#start'),[{boxShadow:'0 0 0 0 rgba(227,180,106,0)'},{boxShadow:'0 0 0 6px rgba(227,180,106,.28)',offset:.4},{boxShadow:'0 0 0 12px rgba(227,180,106,0)'}],{at:Tend+200,dur:900,ease:'ease-out'});
+  if(!heroOnly&&!skip&&!reduced&&navigator.vibrate)later(()=>{try{navigator.vibrate(12)}catch(e){}},Tfull);
 
-  const finish=()=>{if(introDone)return;introDone=true;IA.forEach(a=>{try{a.finish()}catch(e){}});
+  const finish=()=>{if(introDone)return;introDone=true;SW.forEach(a=>a.cancel());IA.forEach(a=>{try{a.finish()}catch(e){}});
     $('#pivot')&&$('#pivot').animate([{boxShadow:'inset 0 0 0 2.5px #e3b46a,0 0 16px rgba(227,180,106,.5)'},{boxShadow:'inset 0 0 0 2.5px #e3b46a,0 0 28px rgba(227,180,106,.75)'},{boxShadow:'inset 0 0 0 2.5px #e3b46a,0 0 16px rgba(227,180,106,.5)'}],{duration:2600,iterations:Infinity,easing:'ease-in-out'})};
   Promise.all(IA.map(a=>a.finished)).then(finish,()=>{});
   if(heroOnly)SA.forEach(a=>{try{a.finish()}catch(e){}});
