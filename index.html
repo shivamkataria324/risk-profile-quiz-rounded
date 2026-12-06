@@ -164,6 +164,9 @@ body:has(#phone.dk){background:#050a18}
 @keyframes pulse{from{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1.25)}to{opacity:1;transform:scale(1)}}
 .drop{position:absolute;left:289px;top:5.93px;font-family:'IBM Plex Mono';font-weight:600;font-size:22px;color:var(--red);opacity:0;transform:translateY(-3px);transition:opacity .3s,transform .4s var(--ease)}
 .chart.guide .drop{opacity:1;transform:none}
+.cam path.ln{fill:none;stroke-width:1;stroke-linejoin:miter;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset var(--ld) linear var(--d)}
+.cam path.lg{stroke:var(--gold)}.cam path.lr{stroke:var(--red)}
+.chart.on path.ln{stroke-dashoffset:0}
 
 /* result */
 .half{left:189px;top:-1px;width:200px;height:220px}
@@ -568,12 +571,21 @@ function chartHTML(){
     const rd=c==='r'?(ci-firstRed)*30:0;
     s+=`<circle class="f c${c}" cx="${cx}" cy="${cy}" r="${r}" fill-opacity="${o}" style="--d:${ci*(1150/cols.length)+row*14}ms;--rd:${rd}ms"/>`;
   });
+  // value line through the column-top dots (Figma "Graph motion final"): gold climb, red fall; drawn in step with the columns
+  const tx=x=>Math.max(0,(x-8)/8.5)*(1150/cols.length);
+  const tops=cols.map(x=>D.filter(d=>d[0]===x&&d[3]!=='i'&&d[2]<3).sort((p,q)=>p[1]-q[1])[0]);
+  const end=D.find(d=>d[2]>3&&d[2]<5)||tops[tops.length-1];
+  const pts=t=>t.map(d=>d[0]+' '+d[1]).join('L');
+  const LG='M'+pts(tops.slice(0,firstRed)), LR='M'+pts([...tops.slice(firstRed-1),end]);
+  s+=`<path class="ln lg" pathLength="1" d="${LG}" style="--d:0ms;--ld:${Math.round(tx(cols[firstRed-1]))}ms"/>`;
+  s+=`<path class="ln lr" pathLength="1" d="${LR}" style="--d:${Math.round(tx(cols[firstRed-1]))}ms;--ld:${Math.round(tx(end[0])-tx(cols[firstRed-1]))}ms"/>`;
   return `<div class="abs chart" id="chart"><p class="cap mono">PORTFOLIO VALUE · LAST 3 MONTHS</p>
     <div class="cam"><svg viewBox="0 0 350 180" width="350" height="180">${s}</svg><p class="drop" id="drop">−0%</p></div></div>`;
 }
 function playChart(){
   const c=$('#chart');
   if(reduced){c.classList.add('on','guide','red','pulse');$('#drop').textContent='−20%';return}
+  c.getBoundingClientRect();                               // commit the hidden state so the reveal transitions run
   requestAnimationFrame(()=>c.classList.add('on'));       // 0–1.2s  steady climb, the turn
   later(()=>c.classList.add('zoom'),1200);                // 1.2–1.6 zoom in
   later(()=>{c.classList.add('guide');countUp($('#drop'),20,420,v=>'−'+v+'%')},1600); // measure the fall
