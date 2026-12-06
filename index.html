@@ -23,7 +23,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
 .ic .d{display:none}
 .ic{display:block;position:relative;flex:none}
-.ic img{display:block;width:100%;height:100%}
+.ic svg{display:block;width:100%;height:100%}
 
 /* full-screen canvas: the 390-wide design column is scaled to fit, backgrounds run edge to edge,
    and anything pinned to the bottom of the design follows the bottom of the screen (--dy) */
@@ -95,17 +95,18 @@ body:has(#phone.dk){background:#050a18}
 .tile .ic{width:22px;height:22px}
 .opt p{flex:1;font-size:16px;line-height:normal}
 .radio{width:22px;height:22px;border-radius:11px;border:1.5px dashed rgba(var(--ink-rgb),.25);flex:none;position:relative;transition:border-color .2s}
-.radio img{position:absolute;inset:-1.5px;width:22px;height:22px;opacity:0;transform:scale(.4);transition:opacity .25s var(--ease),transform .4s cubic-bezier(.3,1.5,.5,1)}
+.radio .rdot{position:absolute;inset:-1.5px;width:22px;height:22px;border-radius:11px;background:var(--gold);opacity:0;transform:scale(.4);transition:opacity .25s var(--ease),transform .4s cubic-bezier(.3,1.5,.5,1)}
 .grip{position:absolute;left:5.5px;top:20.5px;display:flex;flex-direction:column;gap:4px}
-.grip img{width:4px;height:4px;display:block;opacity:0;transform:translateY(14px) scale(.4);transition:opacity .22s,transform .42s cubic-bezier(.3,1.4,.5,1)}
+.grip i{width:4px;height:4px;display:block;border-radius:2px;background:var(--gold);opacity:0;transform:translateY(14px) scale(.4);transition:opacity .22s,transform .42s cubic-bezier(.3,1.4,.5,1)}
 .opt.sel{background-image:linear-gradient(rgba(170,118,29,.13),rgba(170,118,29,.13));border-color:var(--gold);box-shadow:inset 0 0 0 .5px var(--gold)}
 .opt.sel p{font-weight:500}
 .opt.sel .tile{background:var(--gold)}
 .opt.sel .tile .ic .d{display:none}.opt.sel .tile .ic .l{display:block}
 .opt.sel .radio{border-color:transparent}
-.opt.sel .radio img{opacity:1;transform:none}
-.opt.sel .grip img{opacity:1;transform:none}
-.opt.sel .grip img:nth-child(3){transition-delay:0ms}.opt.sel .grip img:nth-child(2){transition-delay:80ms}.opt.sel .grip img:nth-child(1){transition-delay:160ms}
+.radio .rdot::after{content:"";position:absolute;left:7px;top:7px;width:8px;height:8px;border-radius:4px;background:#081431}
+.opt.sel .radio .rdot{opacity:1;transform:none}
+.opt.sel .grip i{opacity:1;transform:none}
+.opt.sel .grip i:nth-child(3){transition-delay:0ms}.opt.sel .grip i:nth-child(2){transition-delay:80ms}.opt.sel .grip i:nth-child(1){transition-delay:160ms}
 .hint{left:0;width:390px;top:calc(797px + var(--dy));text-align:center;font-size:9px;letter-spacing:.54px;color:rgba(var(--ink-rgb),.4)}
 
 /* buttons */
@@ -171,7 +172,7 @@ body:has(#phone.dk){background:#050a18}
 .zrow span{position:absolute;white-space:nowrap;top:353px;font-size:8px;letter-spacing:.48px;color:rgba(var(--ink-rgb),.4)}
 .zrow span.on{color:var(--ink)}
 .mix{left:19px;top:382px;width:350px;height:240px}
-.mix .tex{position:absolute;left:-1px;top:-1px;width:350px;height:240px}
+.mix .tex{position:absolute;left:-1px;top:-1px;right:-1px;bottom:-1px;background-image:radial-gradient(circle at 4.8px 4.8px,rgba(8,20,49,.08) .8px,transparent .95px);background-size:7px 7px}
 .mix .cap{position:absolute;top:15px;font-size:9px;letter-spacing:.54px}
 .mix .rule{position:absolute;left:-1px;top:39px;width:350px;height:1px;background:rgba(var(--ink-rgb),.08)}
 .waffle{position:absolute;left:17px;top:55px;width:167px;height:167px}
@@ -181,6 +182,19 @@ body:has(#phone.dk){background:#050a18}
 .leg i{position:absolute;left:211px;width:10px;height:10px;border-radius:5px}
 .leg b{position:absolute;left:229px;font-family:'IBM Plex Mono';font-weight:600;font-size:28px;line-height:normal}
 .leg span{position:absolute;left:231px;font-size:13px;color:rgba(var(--ink-rgb),.55)}
+.fluid .rx{left:calc(var(--m) + 3px)}
+.fluid .rtitle,.fluid .chip{left:calc(var(--m) + 2px)}
+.fluid .rdesc{left:calc(var(--m) + 3px);right:var(--m);width:auto}
+.fluid .zrow{left:calc(var(--m) + 3px);right:var(--m);top:338px;display:flex;gap:18px}
+.fluid .zrow .z{flex:1;min-width:0}
+.fluid .zrow .zd{display:flex;justify-content:space-between;max-width:150px}
+.fluid .zrow i,.fluid .zrow span{position:static}
+.fluid .zrow span{display:block;margin-top:7px}
+.fluid .mix{left:var(--m);right:var(--m);width:auto}
+.fluid .mix .rule{width:auto;right:-1px}
+.fluid .leg{position:absolute;top:0;bottom:0;left:calc(184px + (100% - 184px - 104px)/2)}
+.fluid .leg i{left:0}.fluid .leg b{left:18px}.fluid .leg span{left:20px}
+#ht.rht{left:auto;right:0;width:200px}
 .toast{left:50%;bottom:28px;transform:translate(-50%,8px);padding:8px 12px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:9px;letter-spacing:.54px;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease);white-space:nowrap;z-index:5}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -197,6 +211,20 @@ body:has(#phone.dk){background:#050a18}
 .gate .url{font-family:'IBM Plex Mono',monospace;font-size:11px;color:rgba(238,240,246,.45);word-break:break-all}
 #rotate{display:none}
 @media (orientation:landscape) and (max-height:500px){#rotate{display:flex;z-index:50}}
+.fsbtn{position:absolute;right:var(--m);top:16px;z-index:3;display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;font-size:10px;letter-spacing:.8px;color:#eef0f6;background:rgba(238,240,246,.08);border:1px solid rgba(238,240,246,.16);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.fsbtn svg{color:#e3b46a}
+.fsm{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,10,24,0);transition:background .3s}
+.fsm.on{background:rgba(5,10,24,.6)}
+.fsc{width:100%;max-width:520px;margin:0 12px 12px;padding:24px 22px 18px;border-radius:24px;background:#0b1430;border:1px solid #1f2a4a;color:#eef0f6;font-family:Rubik,system-ui,sans-serif;transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.fsm.on .fsc{transform:none}
+.fsc .t{font-size:10px;letter-spacing:.8px;color:#e3b46a}
+.fsc h3{font-weight:500;font-size:22px;margin:8px 0 12px}
+.fsc p,.fsc li{font-size:15px;line-height:21px;color:rgba(238,240,246,.75)}
+.fsc ol{padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.fsc b{color:#eef0f6;font-weight:500}
+.fsc .ex{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(238,240,246,.06)}
+.fsc .kb{display:inline-block;padding:0 6px;border-radius:6px;background:rgba(238,240,246,.12)}
+.fsc button{margin-top:18px;width:100%;height:52px;border-radius:26px;background:#aa761d;color:#081431;font-weight:500;font-size:16px}
 </style>
 </head>
 <body>
@@ -239,13 +267,48 @@ function fit(){const w=innerWidth,h=innerHeight;S=isPhone?w/390:Math.min(w/390,h
   phone.style.width=VW+'px';phone.style.height=VH+'px';}
 addEventListener('resize',fit);fit();
 // Android / desktop: the first tap also asks for true browser full screen (iOS: add to Home Screen)
-addEventListener('pointerdown',()=>{const el=document.documentElement;
-  try{if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}},{once:true});
+const isIOS=/iPhone|iPod/.test(navigator.userAgent);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const canFS=()=>!!(document.documentElement.requestFullscreen&&document.fullscreenEnabled);
+function fsHelp(mode){
+  const exit=isIOS?'Swipe up from the bottom edge to leave the app at any time.'
+    :'Swipe down from the top edge and tap ✕, or use your phone’s Back button.';
+  const body=mode==='ios'?`<ol><li>Tap <b>Share</b> <span class="kb">⬆︎</span> in Safari’s toolbar</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b></li><li>Open <b>Risk Quiz</b> from your Home Screen. It runs full screen</li></ol><p class="ex"><b>To exit:</b> ${exit}</p>`
+    :`<p>You’re in full screen.</p><p class="ex"><b>To exit:</b> ${exit}</p>`;
+  document.body.insertAdjacentHTML('beforeend',`<div class="fsm" id="fsm"><div class="fsc"><p class="t mono">FULL SCREEN</p><h3>${mode==='ios'?'Open it full screen':'Enjoy the full view'}</h3>${body}<button id="fsok">Got it</button></div></div>`);
+  const m=$('#fsm');requestAnimationFrame(()=>m.classList.add('on'));
+  m.onclick=e=>{if(e.target===m||e.target.id==='fsok'){m.classList.remove('on');setTimeout(()=>m.remove(),300)}};
+}
+function goFullscreen(){
+  if(canFS()){document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>fsHelp('in'),()=>fsHelp('ios'))}
+  else fsHelp('ios');
+}
+const fsBtnHTML=()=>(standalone()||document.fullscreenElement)?'':`<button class="fsbtn mono" id="fsbtn"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4.5" cy="1.5" r="1.2"/><circle cx="1.5" cy="4.5" r="1.2"/><circle cx="10.5" cy="1.5" r="1.2"/><circle cx="7.5" cy="1.5" r="1.2"/><circle cx="10.5" cy="4.5" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/><circle cx="1.5" cy="7.5" r="1.2"/><circle cx="4.5" cy="10.5" r="1.2"/><circle cx="10.5" cy="10.5" r="1.2"/><circle cx="7.5" cy="10.5" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/></svg>FULL SCREEN</button>`;
+document.addEventListener('fullscreenchange',()=>{const b=$('#fsbtn');if(b)b.style.display=document.fullscreenElement?'none':''});
 
 /* ---------- helpers ---------- */
-const ic = n => `<span class="ic"><img class="l" src="assets/${n}.svg" alt=""></span>`;
-const arrowP = `<span class="ic"><img class="l" src="assets/arrow-light.svg" alt=""></span>`;
-const arrowS = `<span class="ic"><img class="l" src="assets/arrow-dark.svg" alt=""></span>`;
+/* dot icons, inlined so they never wait on the network (from assets/*.svg) */
+const ICONS={
+ 'arrow':[24,0.95,'15,5 15,7 17,7 17,9 19,9 3,11 5,11 7,11 9,11 11,11 13,11 15,11 17,11 19,11 21,11 3,13 5,13 7,13 9,13 11,13 13,13 15,13 17,13 19,13 21,13 17,15 19,15 15,17 17,17 15,19'],
+ 'back':[24,0.95,'9,5 7,7 9,7 5,9 7,9 3,11 5,11 7,11 9,11 11,11 13,11 15,11 17,11 19,11 21,11 3,13 5,13 7,13 9,13 11,13 13,13 15,13 17,13 19,13 21,13 5,15 7,15 7,17 9,17 9,19'],
+ 'close':[24,0.95,'3,3 5,3 19,3 21,3 5,5 7,5 17,5 19,5 7,7 9,7 15,7 17,7 9,9 11,9 13,9 15,9 11,11 13,11 9,13 11,13 13,13 15,13 7,15 9,15 15,15 17,15 5,17 7,17 17,17 19,17 3,19 5,19 19,19 21,19'],
+ 'book':[22,0.871,'2.75,2.75 4.58,2.75 6.42,2.75 8.25,2.75 13.75,2.75 15.58,2.75 17.42,2.75 19.25,2.75 0.92,4.58 10.08,4.58 11.92,4.58 21.08,4.58 0.92,6.42 10.08,6.42 11.92,6.42 21.08,6.42 0.92,8.25 10.08,8.25 11.92,8.25 21.08,8.25 0.92,10.08 10.08,10.08 11.92,10.08 21.08,10.08 0.92,11.92 10.08,11.92 11.92,11.92 21.08,11.92 0.92,13.75 10.08,13.75 11.92,13.75 21.08,13.75 2.75,15.58 4.58,15.58 6.42,15.58 8.25,15.58 13.75,15.58 15.58,15.58 17.42,15.58 19.25,15.58 10.08,17.42 11.92,17.42'],
+ 'calendar':[22,0.871,'6.42,0.92 15.58,0.92 2.75,2.75 4.58,2.75 6.42,2.75 8.25,2.75 10.08,2.75 11.92,2.75 13.75,2.75 15.58,2.75 17.42,2.75 19.25,2.75 2.75,4.58 19.25,4.58 2.75,6.42 4.58,6.42 6.42,6.42 8.25,6.42 10.08,6.42 11.92,6.42 13.75,6.42 15.58,6.42 17.42,6.42 19.25,6.42 2.75,8.25 19.25,8.25 2.75,10.08 6.42,10.08 8.25,10.08 11.92,10.08 13.75,10.08 19.25,10.08 2.75,11.92 19.25,11.92 2.75,13.75 6.42,13.75 8.25,13.75 11.92,13.75 13.75,13.75 19.25,13.75 2.75,15.58 19.25,15.58 2.75,17.42 4.58,17.42 6.42,17.42 8.25,17.42 10.08,17.42 11.92,17.42 13.75,17.42 15.58,17.42 17.42,17.42 19.25,17.42'],
+ 'coins':[22,0.871,'6.42,2.75 8.25,2.75 10.08,2.75 11.92,2.75 13.75,2.75 15.58,2.75 4.58,4.58 17.42,4.58 6.42,6.42 8.25,6.42 10.08,6.42 11.92,6.42 13.75,6.42 15.58,6.42 4.58,8.25 17.42,8.25 6.42,10.08 8.25,10.08 10.08,10.08 11.92,10.08 13.75,10.08 15.58,10.08 4.58,11.92 17.42,11.92 6.42,13.75 8.25,13.75 10.08,13.75 11.92,13.75 13.75,13.75 15.58,13.75 4.58,15.58 17.42,15.58 6.42,17.42 8.25,17.42 10.08,17.42 11.92,17.42 13.75,17.42 15.58,17.42'],
+ 'expert':[22,0.871,'6.42,0.92 8.25,0.92 10.08,0.92 11.92,0.92 13.75,0.92 15.58,0.92 4.58,2.75 17.42,2.75 2.75,4.58 19.25,4.58 2.75,6.42 10.08,6.42 11.92,6.42 19.25,6.42 2.75,8.25 10.08,8.25 11.92,8.25 19.25,8.25 4.58,10.08 17.42,10.08 6.42,11.92 8.25,11.92 10.08,11.92 11.92,11.92 13.75,11.92 15.58,11.92 6.42,13.75 15.58,13.75 4.58,15.58 10.08,15.58 11.92,15.58 17.42,15.58 4.58,17.42 8.25,17.42 13.75,17.42 17.42,17.42 4.58,19.25 6.42,19.25 15.58,19.25 17.42,19.25'],
+ 'growth':[22,0.871,'15.58,4.58 17.42,4.58 19.25,4.58 21.08,4.58 19.25,6.42 21.08,6.42 17.42,8.25 21.08,8.25 4.58,10.08 15.58,10.08 2.75,11.92 6.42,11.92 13.75,11.92 0.92,13.75 8.25,13.75 11.92,13.75 10.08,15.58'],
+ 'hourglass':[22,0.871,'2.75,0.92 4.58,0.92 6.42,0.92 8.25,0.92 10.08,0.92 11.92,0.92 13.75,0.92 15.58,0.92 17.42,0.92 19.25,0.92 4.58,2.75 17.42,2.75 4.58,4.58 17.42,4.58 6.42,6.42 15.58,6.42 8.25,8.25 13.75,8.25 10.08,10.08 11.92,10.08 10.08,11.92 11.92,11.92 8.25,13.75 13.75,13.75 6.42,15.58 10.08,15.58 11.92,15.58 15.58,15.58 4.58,17.42 8.25,17.42 10.08,17.42 11.92,17.42 13.75,17.42 17.42,17.42 4.58,19.25 8.25,19.25 10.08,19.25 11.92,19.25 13.75,19.25 17.42,19.25 2.75,21.08 4.58,21.08 6.42,21.08 8.25,21.08 10.08,21.08 11.92,21.08 13.75,21.08 15.58,21.08 17.42,21.08 19.25,21.08'],
+ 'scale':[22,0.871,'10.08,0.92 11.92,0.92 10.08,2.75 11.92,2.75 2.75,4.58 4.58,4.58 6.42,4.58 8.25,4.58 10.08,4.58 11.92,4.58 13.75,4.58 15.58,4.58 17.42,4.58 19.25,4.58 2.75,6.42 10.08,6.42 11.92,6.42 19.25,6.42 0.92,8.25 4.58,8.25 10.08,8.25 11.92,8.25 17.42,8.25 21.08,8.25 0.92,10.08 4.58,10.08 10.08,10.08 11.92,10.08 17.42,10.08 21.08,10.08 0.92,11.92 2.75,11.92 4.58,11.92 6.42,11.92 10.08,11.92 11.92,11.92 15.58,11.92 17.42,11.92 19.25,11.92 21.08,11.92 10.08,13.75 11.92,13.75 10.08,15.58 11.92,15.58 10.08,17.42 11.92,17.42 6.42,19.25 8.25,19.25 10.08,19.25 11.92,19.25 13.75,19.25 15.58,19.25'],
+ 'sell-all':[22,0.871,'2.75,2.75 4.58,2.75 2.75,4.58 4.58,4.58 2.75,6.42 4.58,6.42 8.25,6.42 10.08,6.42 2.75,8.25 4.58,8.25 8.25,8.25 10.08,8.25 2.75,10.08 4.58,10.08 8.25,10.08 10.08,10.08 13.75,10.08 15.58,10.08 2.75,11.92 4.58,11.92 8.25,11.92 10.08,11.92 13.75,11.92 15.58,11.92 2.75,13.75 4.58,13.75 8.25,13.75 10.08,13.75 13.75,13.75 15.58,13.75 19.25,13.75 21.08,13.75 2.75,15.58 4.58,15.58 8.25,15.58 10.08,15.58 13.75,15.58 15.58,15.58 19.25,15.58 21.08,15.58 0.92,17.42 2.75,17.42 4.58,17.42 6.42,17.42 8.25,17.42 10.08,17.42 11.92,17.42 13.75,17.42 15.58,17.42 17.42,17.42 19.25,17.42 21.08,17.42'],
+ 'shield':[22,0.871,'6.42,0.92 8.25,0.92 10.08,0.92 11.92,0.92 13.75,0.92 15.58,0.92 4.58,2.75 17.42,2.75 2.75,4.58 19.25,4.58 2.75,6.42 19.25,6.42 2.75,8.25 19.25,8.25 2.75,10.08 19.25,10.08 2.75,11.92 19.25,11.92 4.58,13.75 17.42,13.75 4.58,15.58 17.42,15.58 6.42,17.42 15.58,17.42 8.25,19.25 13.75,19.25 10.08,21.08 11.92,21.08'],
+ 'sprout':[22,0.871,'2.75,2.75 4.58,2.75 17.42,2.75 19.25,2.75 0.92,4.58 6.42,4.58 15.58,4.58 21.08,4.58 0.92,6.42 8.25,6.42 13.75,6.42 21.08,6.42 2.75,8.25 10.08,8.25 11.92,8.25 19.25,8.25 4.58,10.08 6.42,10.08 10.08,10.08 11.92,10.08 15.58,10.08 17.42,10.08 10.08,11.92 11.92,11.92 10.08,13.75 11.92,13.75 10.08,15.58 11.92,15.58 4.58,17.42 6.42,17.42 8.25,17.42 10.08,17.42 11.92,17.42 13.75,17.42 15.58,17.42 17.42,17.42'],
+ 'tree':[22,0.871,'8.25,0.92 10.08,0.92 11.92,0.92 13.75,0.92 4.58,2.75 6.42,2.75 15.58,2.75 17.42,2.75 2.75,4.58 19.25,4.58 0.92,6.42 21.08,6.42 0.92,8.25 21.08,8.25 2.75,10.08 19.25,10.08 4.58,11.92 6.42,11.92 8.25,11.92 13.75,11.92 15.58,11.92 17.42,11.92 10.08,13.75 11.92,13.75 10.08,15.58 11.92,15.58 10.08,17.42 11.92,17.42 6.42,19.25 8.25,19.25 10.08,19.25 11.92,19.25 13.75,19.25 15.58,19.25'],
+ 'umbrella':[22,0.871,'10.08,0.92 11.92,0.92 6.42,2.75 8.25,2.75 10.08,2.75 11.92,2.75 13.75,2.75 15.58,2.75 4.58,4.58 17.42,4.58 2.75,6.42 19.25,6.42 0.92,8.25 21.08,8.25 0.92,10.08 2.75,10.08 4.58,10.08 6.42,10.08 8.25,10.08 10.08,10.08 11.92,10.08 13.75,10.08 15.58,10.08 17.42,10.08 19.25,10.08 21.08,10.08 10.08,11.92 11.92,11.92 10.08,13.75 11.92,13.75 10.08,15.58 11.92,15.58 10.08,17.42 11.92,17.42 17.42,17.42 11.92,19.25 13.75,19.25 15.58,19.25 17.42,19.25'],
+};
+const svgIcon=n=>{const [w,r,pts]=ICONS[n.replace(/^ic-/,'')];
+  return `<svg viewBox="0 0 ${w} ${w}" width="100%" height="100%" fill="currentColor" aria-hidden="true">${pts.split(' ').map(p=>{const [x,y]=p.split(',');return `<circle cx="${x}" cy="${y}" r="${r}"/>`}).join('')}</svg>`};
+const ic = n => `<span class="ic">${svgIcon(n)}</span>`;
+const arrowP = ic('arrow'), arrowS = ic('arrow');   // takes the button's text colour
 const pad = n => String(n).padStart(2,'0');
 function countUp(el,to,ms,fmt=v=>v,delay=0){
   if(reduced){el.textContent=fmt(to);return}
@@ -358,6 +421,7 @@ function intro(skip){
     ${QD.map((q,i)=>`<div class="badge" style="left:${51+80*i}px;background:${q.fill}">${glyph(q.g,26.4)}</div><p class="blab" style="left:${25+80*i}px">${q.label}</p>`).join('')}
     <p class="abs imeta mono" id="imeta">04 QUESTIONS · ABOUT 2 MIN</p>
     <button class="abs btn p istart" id="start"><span>Start</span>${arrowS}</button>
+    ${fsBtnHTML()}
     <p class="abs hint mono ifoot" id="ifoot">NOT INVESTMENT ADVICE · ANSWERS STAY ON DEVICE</p>
   </div>`;
   const col=$('#icol'),$$=s=>[...col.querySelectorAll(s)];
@@ -423,24 +487,25 @@ function intro(skip){
   Promise.all(IA.map(a=>a.finished)).then(finish,()=>{});
   if(skip||reduced)finish();
   // tap anywhere skips to the end; once settled, Start begins the quiz
-  screen.onpointerdown=e=>{if(!introDone&&!e.target.closest('#start'))finish()};
+  screen.onpointerdown=e=>{if(!introDone&&!e.target.closest('#start,#fsbtn'))finish()};
+  if($('#fsbtn'))$('#fsbtn').onclick=goFullscreen;
   $('#start').onclick=()=>{if(!introDone){finish();return}screen.onpointerdown=null;go('question',0)};
   startHalftone();
 }
 
 /* halftone fade · animated gold dots in both top corners, fading to nothing by 220px (loops, frames 09–10) */
-function startHalftone(){
+function startHalftone(side='both'){
   cancelAnimationFrame(htRAF);
   const cv=$('#ht');if(!cv)return;const ctx=cv.getContext('2d');
   const draw=t=>{if(!cv.isConnected)return;
-    const W=VW,dpr=Math.min(2,devicePixelRatio||1),k=S*dpr;
+    const W=side==='right'?200:VW,dpr=Math.min(2,devicePixelRatio||1),k=S*dpr;
     if(cv.width!==Math.round(W*k)){cv.width=Math.round(W*k);cv.height=Math.round(220*k)}
-    ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,W,220);ctx.fillStyle='#e3b46a';
+    ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,W,220);ctx.fillStyle=side==='right'?'#aa761d':'#e3b46a';
     const tt=reduced?0:t/1000;
     for(let gx=0;gx<15;gx++)for(let gy=0;gy<22;gy++){
       const ex=gx*10+5,y=gy*10+3,rho=Math.hypot(ex*.9,y),base=Math.max(0,1-rho/200);if(base<=0)continue;
       const wave=.5+.5*Math.sin(rho/15-tt*2.2),d=.3+3.9*Math.pow(base,1.15)*wave;
-      for(const x of [ex,W-ex]){ctx.beginPath();ctx.arc(x,y,d/2,0,Math.PI*2);ctx.fill()}
+      for(const x of side==='right'?[W-ex]:[ex,W-ex]){ctx.beginPath();ctx.arc(x,y,d/2,0,Math.PI*2);ctx.fill()}
     }
     if(!reduced)htRAF=requestAnimationFrame(draw);};
   htRAF=requestAnimationFrame(draw);
@@ -490,8 +555,8 @@ function question(qi){
       ${q.opts.map(([icon,text],i)=>`
       <button class="opt in ${answers[qi]===i?'sel':''}" data-i="${i}" style="--base:${base}ms;--i:${i+2}">
         <span class="tile">${ic(icon)}</span><p>${text}</p>
-        <span class="radio"><img src="assets/radio-on.svg" alt=""></span>
-        <span class="grip"><img src="assets/grip-dot.svg" alt=""><img src="assets/grip-dot.svg" alt=""><img src="assets/grip-dot.svg" alt=""></span>
+        <span class="radio"><i class="rdot"></i></span>
+        <span class="grip"><i></i><i></i><i></i></span>
       </button>`).join('')}
     </div>
   </div>
@@ -504,10 +569,18 @@ function question(qi){
     if(locked)return;locked=true;
     screen.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
     b.classList.add('sel');answers[qi]=+b.dataset.i;
+    if(qi===3&&!navigator.vibrate)iosTick();   // iOS only allows the haptic inside the tap itself
     later(()=>qi<3?go('question',qi+1):go('result'),560);
   });
 }
 
+/* ---------- haptics ----------
+   Android: Vibration API.  iPhone (Safari 18+): has no Vibration API, but toggling a native
+   <input switch> plays the system haptic, so we tick one off-screen. */
+let hapticEl;
+function iosTick(){try{if(!hapticEl){hapticEl=document.createElement('label');hapticEl.style.cssText='position:fixed;left:-99px;top:0;opacity:0';
+  hapticEl.innerHTML='<input type="checkbox" switch>';document.body.appendChild(hapticEl)}hapticEl.click()}catch(e){}}
+function buzz(){if(reduced)return;if(navigator.vibrate)navigator.vibrate([22,70,38]);}
 /* ---------- result ---------- */
 function profileIndex(){
   const score=(answers[0]??1)+(answers[1]??1)+(answers[2]??1)+(answers[3]??1); // 0..11
@@ -516,24 +589,24 @@ function profileIndex(){
 function result(){
   const pi=profileIndex(),P=PROFILES[pi],[eq,debt,gold]=P.mix;
   const zones=[[23,'01 CONSERVATIVE'],[137,'02 BALANCED'],[251,'03 AGGRESSIVE']];
-  let zr='';zones.forEach(([x,l],z)=>{for(let k=0;k<9;k++)zr+=`<i data-z="${z}" style="left:${x+k*11.5}px;--d:${k*45}ms"></i>`;zr+=`<span class="mono ${z===pi?'on':''}" style="left:${x}px">${l}</span>`});
+  let zr='';zones.forEach(([x,l],z)=>{zr+='<div class="z"><div class="zd">';for(let k=0;k<9;k++)zr+=`<i data-z="${z}" style="--d:${k*45}ms"></i>`;zr+=`</div><span class="mono ${z===pi?'on':''}">${l}</span></div>`});
   let w='';for(let n=0;n<100;n++){const r=Math.floor(n/10),c=n%10,cls=n<eq?'w-e':n<eq+debt?'w-d':'w-g';
     w+=`<i class="${cls}" style="left:${c*17}px;top:${r*17}px;--d:${700+n*7}ms"></i>`}
   const fs=P.name.length>9?44:54;
-  screen.innerHTML=`<div class="col"><div class="grid" style="left:19px"></div><div class="grid" style="left:369px"></div>
-  <div class="abs half fade" style="--base:150ms"><img src="assets/halftone-corner.svg" alt="" style="width:100%;height:100%;display:block"></div>
+  screen.innerHTML=`<canvas id="ht" class="rht"></canvas><div class="col fluid"><div class="grid" style="left:var(--m)"></div><div class="grid" style="right:var(--m)"></div>
+  
   <button class="abs lead" id="close" aria-label="Close">${ic('close')}</button>
   <p class="abs hdr mono">RESULT</p>
   <p class="abs count mono">04/04</p>
-  <p class="abs mono in" style="left:23px;top:123px;font-size:10px;letter-spacing:.6px;color:rgba(var(--ink-rgb),.55);--i:0">YOUR RISK PROFILE</p>
+  <p class="abs mono in rx" style="top:123px;font-size:10px;letter-spacing:.6px;color:rgba(var(--ink-rgb),.55);--i:0">YOUR RISK PROFILE</p>
   <h1 class="abs rtitle in" style="--i:1;font-size:${fs}px;${fs<54?'top:'+(141+(54-fs)/2)+'px':''}">${P.name}</h1>
   <div class="abs chip mono in" style="--i:2"><i></i>RISK LEVEL · ${P.level}</div>
   <p class="abs rdesc in" style="--i:3">${P.desc}</p>
-  <div class="abs zrow in" style="left:0;top:0;--i:4">${zr}</div>
+  <div class="abs zrow in" style="--i:4">${zr}</div>
   <div class="abs card mix in" style="--i:5">
-    <span class="tex ic"><img class="l" src="assets/dot-texture.svg" alt=""></span>
+    <span class="tex"></span>
     <p class="cap mono" style="left:17px;color:rgba(var(--ink-rgb),.55)">SUGGESTED MIX</p>
-    <p class="cap mono" style="left:278px;color:rgba(var(--ink-rgb),.35)">100 UNITS</p>
+    <p class="cap mono" style="right:17px;color:rgba(var(--ink-rgb),.35)">100 UNITS</p>
     <i class="rule"></i>
     <div class="waffle">${w}</div>
     <div class="leg">
@@ -546,6 +619,7 @@ function result(){
   <button class="abs btn s in" style="top:calc(704px + var(--dy));--i:7" id="retake"><span>Retake quiz</span>${arrowS}</button></div>`;
   screen.querySelectorAll('.leg b').forEach((el,i)=>countUp(el,+el.dataset.c,900,v=>v+'%',700+i*120));
   later(()=>screen.querySelectorAll(`.zrow i[data-z="${pi}"]`).forEach(i=>i.classList.add('on')),450);
+  startHalftone('right');buzz();
   $('#close').onclick=()=>{answers=[];go('intro',true)};
   $('#retake').onclick=()=>{answers=[];go('question',0)};
   $('#plan').onclick=()=>{const t=$('#toast');t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)};
