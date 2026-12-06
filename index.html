@@ -762,6 +762,15 @@ function result(){
   <button class="abs rretake in" style="top:calc(764px + var(--dy));--base:700ms;--i:6" id="retake">Retake quiz</button></div>`;
   screen.querySelectorAll('.rleg b').forEach((el,i)=>countUp(el,+el.dataset.c,900,v=>v+'%',1000+i*120));
   buzz();
+  /* the pointer lands → its band lights up: band dots pulse + glow, the other bands dim */
+  const band='BGP'[pi];
+  const lightBand=()=>screen.querySelectorAll('.rd').forEach((el,i)=>{const on=RM[i][2]===band,k=order.indexOf(i);
+    if(on){el.animate([{transform:'none',boxShadow:'0 0 0 rgba(0,0,0,0)'},{transform:'scale(1.22)',boxShadow:`0 0 10px ${RC[band]}`,offset:.45},{transform:'none',boxShadow:`0 0 6px ${RC[band]}99`}],{duration:reduced?1:520,delay:reduced?0:(k%13)*14,easing:'cubic-bezier(.3,1.3,.5,1)',fill:'forwards'});
+      // then keep blinking in a loop, intro-style: each dot drifts on its own beat (never below 45 %, so it stays brighter than the bands dimmed to 20 %)
+      if(!reduced){const L=[.45,.7,.85,1];el.animate([1,L[(i*3+1)%4],L[(i*5+2)%4],1].map(v=>({opacity:v})),{duration:1400+(i*397)%900,delay:600+(i*613)%700,iterations:Infinity,easing:'ease-in-out'})}}
+    else el.animate([{opacity:1},{opacity:.2}],{duration:reduced?1:420,easing:'ease-out',fill:'forwards'})});
+  const lightLabels=()=>screen.querySelectorAll('.rz').forEach((el,j)=>{if((j===0&&band!=='B')||(j===1&&band!=='P'))el.animate([{opacity:1},{opacity:.3}],{duration:reduced?1:420,easing:'ease-out',fill:'forwards'})});
+  later(()=>{lightBand();lightLabels()},reduced?0:1300);
   $('#close').onclick=()=>{answers=[];go('intro',true)};
   $('#retake').onclick=()=>{answers=[];go('question',0)};
   $('#plan').onclick=()=>{const t=$('#toast');t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)};
