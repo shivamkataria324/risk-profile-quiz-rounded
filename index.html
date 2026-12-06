@@ -53,8 +53,8 @@ body:has(#phone.dk){background:#050a18}
 .fitchip{position:absolute;left:127px;top:335px;width:136px;height:28px;border-radius:14px;background:rgba(var(--ink-rgb),.05);border:1px solid rgba(var(--ink-rgb),.16)}
 .fitchip i{position:absolute;left:12px;top:10px;width:6px;height:6px;border-radius:3px;background:var(--gold)}
 .fitchip span{position:absolute;left:25px;top:6px;font-size:11px;line-height:14px;letter-spacing:.88px;color:rgba(var(--ink-rgb),.85);white-space:nowrap}
-.ihead{left:var(--m);top:432px;width:calc(390px - 2*var(--m));text-align:center;font-weight:500;font-size:30px;line-height:36px}
-.ibody{left:var(--m);top:516px;width:calc(390px - 2*var(--m));text-align:center;font-size:17px;line-height:20px;color:rgba(var(--ink-rgb),.6)}
+.ihead{left:24px;top:432px;width:342px;text-align:center;font-weight:500;font-size:30px;line-height:36px}
+.ibody{left:24px;top:516px;width:342px;text-align:center;font-size:17px;line-height:20px;color:rgba(var(--ink-rgb),.6)}
 .badge{position:absolute;top:596px;width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center}
 .blab{position:absolute;top:654px;width:100px;text-align:center;font-weight:500;font-size:11px;line-height:13px;color:rgba(var(--ink-rgb),.8);white-space:nowrap}
 .imeta{left:0;width:390px;top:696px;text-align:center;font-size:10px;line-height:13px;color:rgba(var(--ink-rgb),.5)}
@@ -425,68 +425,75 @@ function intro(skip,heroOnly){
     <p class="abs hint mono ifoot" id="ifoot">NOT INVESTMENT ADVICE · ANSWERS STAY ON DEVICE</p>
   </div>`;
   const col=$('#icol'),$$=s=>[...col.querySelectorAll(s)];
-  const T={head:350,body:600,q:950,spiral:1850,gather:2750,meter:3450,band:4200,needle:4250,chip:4850,start:5050};
+  // 1 · the info below staggers in fast, top to bottom, ending on the Start button (a haptic tick as each button lands)
+  // 2 · then one short continuous move up top: badges pop → swirl in → split into dots → dots fly into the meter → pointer
+  const T={head:0,body:60,badge:130,meta:300,start:340,top:420};
   const AS=(...a)=>SA.push(A(...a));   // sheet (bottom) animations: skipped when only the top replays
+  const up=[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}];
 
-  /* 01 · circles blink from the very first frame (loops, not part of the skippable timeline) */
+  /* blinking pastel grid (loops) */
   const LV=[.25,.45,.7,1];
   [...$$('.pc'),...$$('.qp')].forEach((el,k)=>{const o=+el.style.opacity,seq=[o,LV[(k*3+1)%4],LV[(k*5+2)%4],o];
-    el.animate(seq.map(v=>({opacity:v})),{duration:2200+(k*397)%1300,delay:-((k*613)%2000),iterations:Infinity,easing:'ease-in-out'})});
+    el.animate(seq.map(v=>({opacity:v})),{duration:1400+(k*397)%900,delay:-((k*613)%1400),iterations:Infinity,easing:'ease-in-out'})});
 
-  /* 02–03 · heading, body */
-  AS($('#ihead'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.head,dur:650});
-  AS($('#ibody'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.body,dur:650});
+  /* 1 · bottom info, quick stagger */
+  AS($('#ihead'),up,{at:T.head,dur:420});
+  AS($('#ibody'),up,{at:T.body,dur:420});
+  $$('.badge').forEach((b,i)=>AS(b,[{opacity:0,transform:'translateY(10px) scale(.8)'},{opacity:1,transform:'none'}],{at:T.badge+i*35,dur:420,ease:spring}));
+  $$('.blab').forEach((b,i)=>AS(b,up,{at:T.badge+30+i*35,dur:380}));
+  AS($('#imeta'),up,{at:T.meta,dur:380});
+  AS($('#start'),up,{at:T.start,dur:420});
+  AS($('#ifoot'),up,{at:T.start+50,dur:420});
+  // haptic as each button lands (Android; browsers only allow it once the page has been tapped)
+  if(!heroOnly&&!skip&&!reduced&&navigator.vibrate){
+    [0,1,2,3].forEach(i=>later(()=>{try{navigator.vibrate(8)}catch(e){}},T.badge+i*35+110));
+    later(()=>{try{navigator.vibrate(18)}catch(e){}},T.start+140);
+  }
 
-  /* 04 · all 4 questions together: grid circles turn into badges while the row lands below */
-  $$('.badge').forEach((b,i)=>AS(b,[{opacity:0,transform:'translateY(10px) scale(.8)'},{opacity:1,transform:'none'}],{at:T.q+i*70,dur:600,ease:spring}));
-  $$('.blab').forEach((b,i)=>AS(b,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.q+60+i*70,dur:550}));
+  /* 2 · top animation */
+  const t0=heroOnly?150:T.top, Tq=t0, Tsw=t0+220, Tsp=t0+560, Tfly=t0+660, Tend=t0+1250;
+  A($('#pastel'),[{opacity:1},{opacity:0}],{at:Tsw,dur:420});
   $$('.q').forEach((el,i)=>{const q=QD[i],[x,y]=qx(q),C=[195,232];
-    A(el,[{transform:tf(x,y,44/48)},{transform:tf(x,y,1)}],{at:T.q+i*70,dur:600,ease:spring});
-    A(el.querySelector('.qs'),[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{at:T.q+i*70,dur:420,ease:spring});
-    A(el.querySelector('.qp'),[{opacity:q.po},{opacity:0}],{at:T.q+i*70+200,dur:300});
-    /* 05 · spiral in, 06 · shrink into the centre */
+    // badge pops in place
+    A(el,[{transform:tf(x,y,44/48)},{transform:tf(x,y,1)}],{at:Tq+i*30,dur:300,ease:spring});
+    A(el.querySelector('.qs'),[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{at:Tq+i*30,dur:260,ease:spring});
+    A(el.querySelector('.qp'),[{opacity:q.po},{opacity:0}],{at:Tq+i*30+120,dur:200});
+    // quick swirl toward the centre, shrinking; icon melts away on the way
     const v0=[x+24-C[0],y+24-C[1]],p5=[q.p5[0]+13,q.p5[1]+13],v1=[p5[0]-C[0],p5[1]-C[1]];
     let a0=Math.atan2(v0[1],v0[0]),a1=Math.atan2(v1[1],v1[0]);while(a1<a0)a1+=Math.PI*2;
-    const r0=Math.hypot(...v0),r1=Math.hypot(...v1),N=10,fr=[];
+    const r0=Math.hypot(...v0),r1=Math.hypot(...v1),N=8,fr=[];
     for(let k=0;k<=N;k++){const t=k/N,e=t*t*(3-2*t),a=a0+(a1-a0)*e,r=r0+(r1-r0)*e,s=1+(26/48-1)*e;
       fr.push({transform:tf(C[0]+r*Math.cos(a)-24,C[1]+r*Math.sin(a)-24,s)})}
-    A(el,fr,{at:T.spiral+i*40,dur:700,ease:'linear'});
-    /* 06 · the icon melts away during the spiral, then the plain circle swells and breaks into its dots */
-    A(el.querySelector('.qs svg'),[{opacity:1},{opacity:0}],{at:T.spiral+300,dur:350});
-    A(el,[{transform:tf(p5[0]-24,p5[1]-24,26/48)},{transform:tf(p5[0]-24,p5[1]-24,31/48)}],{at:T.gather,dur:240,ease:'ease-out'});
-    A(el,[{opacity:1},{opacity:0}],{at:T.gather+110,dur:200,ease:'ease-in'});
+    A(el,fr,{at:Tsw,dur:340,ease:'linear'});
+    A(el.querySelector('.qs svg'),[{opacity:1},{opacity:0}],{at:Tsw+120,dur:200});
+    // swell + vanish as its dots appear inside it
+    A(el,[{transform:tf(p5[0]-24,p5[1]-24,26/48)},{transform:tf(p5[0]-24,p5[1]-24,31/48)}],{at:Tsp,dur:160,ease:'ease-out'});
+    A(el,[{opacity:1},{opacity:0}],{at:Tsp+60,dur:140,ease:'ease-in'});
   });
-  A($('#pastel'),[{opacity:1},{opacity:.3}],{at:T.spiral,dur:700});
-  A($('#pastel'),[{opacity:.3},{opacity:0}],{at:T.gather,dur:450});
-  AS($('#imeta'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.spiral+150,dur:600});
 
-  /* 06 · small dots gather · 07 · they fly out into the meter (matched by angle, colour morphs in flight) */
+  /* dots: born inside their circle, then fly straight out into the meter (colour morphs in flight) */
   const ang=(x,y,c)=>{let u=(Math.atan2(y-c[1],x-c[0])*180/Math.PI+180+360)%360;return u>315?u-360:u};
-  const src=D06.map((d,i)=>[i,ang(d[0]+4.25,d[1]+4.25,[153,149])]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
-  const dst=D07.map((d,i)=>[i,ang(d[0]+7,d[1]+7,[154,196])]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
-  const P=(d,w)=>[41+d[0]+w/2-7,83+d[1]+w/2-7];
-  // each small dot starts packed inside the big circle of its colour (sunflower packing), so the circle reads as splitting
   const grp={G:0,B:1,P:2,K:3},cnt=[0,0,0,0],tot=[0,0,0,0];[...C06].forEach(c=>tot[grp[c]]++);
   const burst=[...C06].map(c=>{const g=grp[c],k=cnt[g]++,n=tot[g],q=QD[g],cx=q.p5[0]+13,cy=q.p5[1]+13,r=10*Math.sqrt((k+.5)/n),a=k*2.39996+g;
     return [cx+r*Math.cos(a)-7,cy+r*Math.sin(a)-7,k]});
-  $$('.sd').forEach((el,i)=>{const [bx,by,k]=burst[i],[x6,y6]=P(D06[i],8.5),rank=src.indexOf(i),j=dst[rank],[x7,y7]=P(D07[j],14);
-    A(el,[{transform:tf(bx,by,1/14)},{transform:tf(bx,by,5.5/14)}],{at:T.gather+40+k*12,dur:260,ease:spring});
-    A(el,[{opacity:0},{opacity:1}],{at:T.gather+40+k*12,dur:140});
-    A(el,[{transform:tf(bx,by,5.5/14)},{transform:tf(x6,y6,8.5/14)}],{at:T.gather+330+k*14,dur:560,ease:'cubic-bezier(.3,1.25,.5,1)'});
-    A(el,[{transform:tf(x6,y6,8.5/14),backgroundColor:CC[C06[i]]},{transform:tf(x7,y7,1),backgroundColor:CC[C07[j]]}],{at:T.meter+rank*9,dur:820,ease:swift});
+  const src=burst.map((d,i)=>[i,ang(d[0]+7,d[1]+7,[195,232])]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
+  const dst=D07.map((d,i)=>[i,ang(d[0]+7,d[1]+7,[154,196])]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
+  const P=(d,w)=>[41+d[0]+w/2-7,83+d[1]+w/2-7];
+  $$('.sd').forEach((el,i)=>{const [bx,by,k]=burst[i],rank=src.indexOf(i),j=dst[rank],[x7,y7]=P(D07[j],14);
+    A(el,[{transform:tf(bx,by,1/14)},{transform:tf(bx,by,5.5/14)}],{at:Tsp+k*8,dur:170,ease:spring});
+    A(el,[{opacity:0},{opacity:1}],{at:Tsp+k*8,dur:100});
+    A(el,[{transform:tf(bx,by,5.5/14),backgroundColor:CC[C06[i]]},{transform:tf(x7,y7,1),backgroundColor:CC[C07[j]]}],{at:Tfly+rank*6,dur:560,ease:'cubic-bezier(.5,0,.15,1)'});
   });
-  A($('#zlo'),[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{at:T.meter+650,dur:450});
-  A($('#zhi'),[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{at:T.meter+700,dur:450});
+  A($('#zlo'),[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{at:Tfly+420,dur:300});
+  A($('#zhi'),[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{at:Tfly+460,dur:300});
 
-  /* 08 · vertical-fade track, gold-ring pivot, dotted pointer sweeps up, chip label, Start */
-  A(col.querySelector('.bands'),[{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{at:T.band,dur:800});
-  A($('#pivot'),[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'none'}],{at:T.needle,dur:600,ease:spring});
+  /* track, gold-ring pivot, dotted pointer sweeps up, chip */
+  A(col.querySelector('.bands'),[{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{at:Tfly+380,dur:500});
+  A($('#pivot'),[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'none'}],{at:Tfly+420,dur:420,ease:spring});
   const nd=$('#needle');
-  A(nd,[{transform:'rotate(-90deg)'},{transform:'rotate(7deg)',offset:.72},{transform:'rotate(0deg)'}],{at:T.needle+150,dur:1050,ease:'cubic-bezier(.45,0,.25,1)'});
-  [...nd.children].forEach((d,k)=>A(d,[{opacity:0,transform:'scale(0)'},{opacity:1,transform:'none'}],{at:T.needle+150+k*80,dur:380,ease:spring}));
-  A($('#fitchip'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{at:T.chip,dur:550});
-  AS($('#start'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.start,dur:600});
-  AS($('#ifoot'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{at:T.start+100,dur:600});
+  A(nd,[{transform:'rotate(-90deg)'},{transform:'rotate(7deg)',offset:.72},{transform:'rotate(0deg)'}],{at:Tfly+500,dur:700,ease:'cubic-bezier(.45,0,.25,1)'});
+  [...nd.children].forEach((d,k)=>A(d,[{opacity:0,transform:'scale(0)'},{opacity:1,transform:'none'}],{at:Tfly+500+k*50,dur:280,ease:spring}));
+  A($('#fitchip'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{at:Tend,dur:380});
 
   const finish=()=>{if(introDone)return;introDone=true;IA.forEach(a=>{try{a.finish()}catch(e){}});
     $('#pivot')&&$('#pivot').animate([{boxShadow:'inset 0 0 0 2.5px #e3b46a,0 0 16px rgba(227,180,106,.5)'},{boxShadow:'inset 0 0 0 2.5px #e3b46a,0 0 28px rgba(227,180,106,.75)'},{boxShadow:'inset 0 0 0 2.5px #e3b46a,0 0 16px rgba(227,180,106,.5)'}],{duration:2600,iterations:Infinity,easing:'ease-in-out'})};
@@ -503,20 +510,22 @@ function intro(skip,heroOnly){
   startHalftone();
 }
 
-/* halftone fade · animated gold dots in both top corners, fading to nothing by 220px (loops, frames 09–10) */
+/* halftone fade · the Figma loop (v16 B · Dark 08 → 09 → 10 · Loop · halftone), dot diameters per phase,
+   20 × 22 grid at 10px pitch; right copy hangs off the right edge, mirrored copy off the left (as in the frame) */
+const HT=['0.9,1.31,1.59,1.61,1.37,0.94,0.52,0.31,0.51,1.17,2.2,3.37,4.36,4.87,4.72,3.95,2.78,1.59,0.8,0.69,0.88,1.29,1.58,1.62,1.39,0.97,0.54,0.32,0.47,1.09,2.08,3.23,4.25,4.83,4.8,4.16,3.12,2.01,1.17,0.8,0.83,1.25,1.56,1.63,1.43,1.04,0.6,0.33,0.41,0.94,1.85,2.97,4.01,4.71,4.88,4.5,3.71,2.78,2.01,1.59,0.77,1.19,1.52,1.64,1.49,1.13,0.69,0.37,0.35,0.75,1.53,2.57,3.63,4.46,4.87,4.8,4.35,3.71,3.12,2.78,0.68,1.1,1.46,1.63,1.55,1.24,0.82,0.45,0.32,0.55,1.17,2.08,3.1,4.01,4.64,4.89,4.8,4.5,4.16,3.95,0.58,0.99,1.37,1.6,1.61,1.37,0.97,0.57,0.33,0.39,0.81,1.53,2.45,3.37,4.13,4.64,4.87,4.88,4.8,4.72,0.47,0.85,1.25,1.54,1.63,1.49,1.16,0.75,0.42,0.32,0.51,1.01,1.74,2.57,3.37,4.01,4.46,4.71,4.83,4.87,0.35,0.7,1.1,1.44,1.62,1.59,1.35,0.97,0.6,0.35,0.34,0.59,1.09,1.74,2.45,3.1,3.63,4.01,4.25,4.36,0.3,0.54,0.92,1.29,1.56,1.63,1.51,1.22,0.85,0.52,0.33,0.35,0.59,1.01,1.53,2.08,2.57,2.97,3.23,3.37,0.3,0.38,0.72,1.1,1.42,1.61,1.61,1.43,1.13,0.78,0.49,0.33,0.34,0.51,0.81,1.17,1.53,1.85,2.08,2.2,0.3,0.3,0.52,0.88,1.23,1.5,1.63,1.59,1.39,1.1,0.78,0.52,0.35,0.32,0.39,0.55,0.75,0.94,1.09,1.17,0.3,0.3,0.34,0.64,0.99,1.31,1.54,1.64,1.58,1.39,1.13,0.85,0.6,0.42,0.33,0.32,0.35,0.41,0.47,0.51,0.3,0.3,0.3,0.41,0.72,1.06,1.35,1.56,1.64,1.59,1.43,1.22,0.97,0.75,0.57,0.45,0.37,0.33,0.32,0.31,0.3,0.3,0.3,0.3,0.47,0.77,1.08,1.35,1.54,1.63,1.61,1.51,1.35,1.16,0.97,0.82,0.69,0.6,0.54,0.52,0.3,0.3,0.3,0.3,0.3,0.48,0.77,1.06,1.31,1.5,1.61,1.63,1.59,1.49,1.37,1.24,1.13,1.04,0.97,0.94,0.3,0.3,0.3,0.3,0.3,0.3,0.47,0.72,0.99,1.23,1.42,1.56,1.62,1.63,1.61,1.55,1.49,1.43,1.39,1.37,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.41,0.64,0.88,1.1,1.29,1.44,1.54,1.6,1.63,1.64,1.63,1.62,1.61,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.34,0.52,0.72,0.92,1.1,1.25,1.37,1.46,1.52,1.56,1.58,1.59,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.38,0.54,0.7,0.85,0.99,1.1,1.19,1.25,1.29,1.31,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.35,0.47,0.58,0.68,0.77,0.83,0.88,0.9,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.32,0.38,0.43,0.47,0.48,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3','0.69,0.56,0.35,0.3,0.3,0.7,1.42,2.31,3.15,3.69,3.74,3.27,2.41,1.44,0.72,0.57,1.14,2.38,3.99,5.44,0.69,0.57,0.36,0.3,0.3,0.66,1.36,2.24,3.09,3.66,3.76,3.35,2.53,1.58,0.81,0.54,0.91,1.85,3.06,3.99,0.69,0.59,0.38,0.3,0.3,0.59,1.24,2.1,2.96,3.58,3.79,3.49,2.77,1.86,1.04,0.58,0.63,1.14,1.85,2.38,0.69,0.61,0.42,0.3,0.3,0.49,1.07,1.88,2.75,3.44,3.78,3.65,3.09,2.27,1.44,0.81,0.55,0.63,0.91,1.14,0.69,0.64,0.47,0.3,0.3,0.39,0.87,1.61,2.46,3.22,3.69,3.76,3.42,2.77,2,1.3,0.81,0.58,0.54,0.57,0.67,0.67,0.53,0.32,0.3,0.3,0.66,1.3,2.1,2.89,3.49,3.78,3.68,3.27,2.66,2,1.44,1.04,0.81,0.72,0.64,0.69,0.59,0.4,0.3,0.3,0.46,0.97,1.68,2.46,3.15,3.62,3.79,3.65,3.27,2.77,2.27,1.86,1.58,1.44,0.58,0.69,0.64,0.48,0.3,0.3,0.31,0.66,1.24,1.95,2.68,3.28,3.66,3.79,3.68,3.42,3.09,2.77,2.53,2.41,0.5,0.66,0.68,0.57,0.38,0.3,0.3,0.41,0.82,1.42,2.1,2.75,3.28,3.62,3.78,3.76,3.65,3.49,3.35,3.27,0.39,0.6,0.69,0.64,0.49,0.31,0.3,0.3,0.49,0.92,1.48,2.1,2.68,3.15,3.49,3.69,3.78,3.79,3.76,3.74,0.3,0.5,0.66,0.69,0.6,0.43,0.3,0.3,0.3,0.52,0.92,1.42,1.95,2.46,2.89,3.22,3.44,3.58,3.66,3.69,0.3,0.36,0.57,0.68,0.67,0.56,0.4,0.3,0.3,0.3,0.49,0.82,1.24,1.68,2.1,2.46,2.75,2.96,3.09,3.15,0.3,0.3,0.44,0.62,0.69,0.66,0.54,0.38,0.3,0.3,0.3,0.41,0.66,0.97,1.3,1.61,1.88,2.1,2.24,2.31,0.3,0.3,0.3,0.49,0.64,0.69,0.65,0.54,0.4,0.3,0.3,0.3,0.31,0.46,0.66,0.87,1.07,1.24,1.36,1.42,0.3,0.3,0.3,0.31,0.51,0.65,0.69,0.66,0.56,0.43,0.31,0.3,0.3,0.3,0.3,0.39,0.49,0.59,0.66,0.7,0.3,0.3,0.3,0.3,0.32,0.51,0.64,0.69,0.67,0.6,0.49,0.38,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.31,0.49,0.62,0.68,0.69,0.64,0.57,0.48,0.4,0.32,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.44,0.57,0.66,0.69,0.68,0.64,0.59,0.53,0.47,0.42,0.38,0.36,0.35,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.36,0.5,0.6,0.66,0.69,0.69,0.67,0.64,0.61,0.59,0.57,0.56,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.39,0.5,0.58,0.64,0.67,0.69,0.69,0.69,0.69,0.69,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.35,0.44,0.51,0.56,0.6,0.62,0.64,0.65,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.31,0.36,0.4,0.42,0.44','0.3,0.32,0.75,1.35,2,2.5,2.69,2.49,1.94,1.23,0.64,0.43,0.79,1.74,3.08,4.49,5.58,6.01,5.66,4.75,0.3,0.3,0.72,1.31,1.96,2.48,2.69,2.52,2,1.3,0.68,0.43,0.71,1.56,2.83,4.2,5.33,5.94,5.95,5.66,0.3,0.3,0.66,1.23,1.88,2.42,2.68,2.57,2.11,1.43,0.79,0.44,0.58,1.25,2.35,3.63,4.78,5.58,5.94,6.01,0.3,0.3,0.58,1.12,1.75,2.32,2.66,2.64,2.26,1.63,0.97,0.52,0.46,0.89,1.74,2.83,3.91,4.78,5.33,5.58,0.3,0.3,0.48,0.97,1.59,2.19,2.59,2.68,2.42,1.88,1.23,0.68,0.43,0.58,1.12,1.93,2.83,3.63,4.2,4.49,0.3,0.3,0.38,0.81,1.39,2,2.48,2.69,2.57,2.16,1.57,0.97,0.55,0.43,0.64,1.12,1.74,2.35,2.83,3.08,0.3,0.3,0.3,0.63,1.15,1.75,2.29,2.63,2.68,2.42,1.94,1.37,0.85,0.52,0.43,0.58,0.89,1.25,1.56,1.74,0.3,0.3,0.3,0.46,0.9,1.47,2.04,2.48,2.68,2.62,2.3,1.82,1.3,0.85,0.55,0.43,0.46,0.58,0.71,0.79,0.3,0.3,0.3,0.3,0.66,1.15,1.71,2.22,2.57,2.69,2.57,2.26,1.82,1.37,0.97,0.68,0.52,0.44,0.43,0.43,0.3,0.3,0.3,0.3,0.44,0.84,1.35,1.88,2.32,2.61,2.69,2.57,2.3,1.94,1.57,1.23,0.97,0.79,0.68,0.64,0.3,0.3,0.3,0.3,0.3,0.55,0.97,1.47,1.96,2.36,2.61,2.69,2.62,2.42,2.16,1.88,1.63,1.43,1.3,1.23,0.3,0.3,0.3,0.3,0.3,0.32,0.63,1.04,1.51,1.96,2.32,2.57,2.68,2.68,2.57,2.42,2.26,2.11,2,1.94,0.3,0.3,0.3,0.3,0.3,0.3,0.36,0.66,1.04,1.47,1.88,2.22,2.48,2.63,2.69,2.68,2.64,2.57,2.52,2.49,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.36,0.63,0.97,1.35,1.71,2.04,2.29,2.48,2.59,2.66,2.68,2.69,2.69,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.32,0.55,0.84,1.15,1.47,1.75,2,2.19,2.32,2.42,2.48,2.5,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.44,0.66,0.9,1.15,1.39,1.59,1.75,1.88,1.96,2,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.46,0.63,0.81,0.97,1.12,1.23,1.31,1.35,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.38,0.48,0.58,0.66,0.72,0.75,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.32,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3'].map(r=>r.split(',').map(Number));
 function startHalftone(side='both'){
   cancelAnimationFrame(htRAF);
   const cv=$('#ht');if(!cv)return;const ctx=cv.getContext('2d');
+  const PERIOD=3600,seq=[0,1,2,0];   // 08 → 09 → 10 → 08 …
   const draw=t=>{if(!cv.isConnected)return;
     const W=side==='right'?200:VW,dpr=Math.min(2,devicePixelRatio||1),k=S*dpr;
     if(cv.width!==Math.round(W*k)){cv.width=Math.round(W*k);cv.height=Math.round(220*k)}
     ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,W,220);ctx.fillStyle=side==='right'?'#aa761d':'#e3b46a';
-    const tt=reduced?0:t/1000;
-    for(let gx=0;gx<15;gx++)for(let gy=0;gy<22;gy++){
-      const ex=gx*10+5,y=gy*10+3,rho=Math.hypot(ex*.9,y),base=Math.max(0,1-rho/200);if(base<=0)continue;
-      const wave=.5+.5*Math.sin(rho/15-tt*2.2),d=.3+3.9*Math.pow(base,1.15)*wave;
-      for(const x of side==='right'?[W-ex]:[ex,W-ex]){ctx.beginPath();ctx.arc(x,y,d/2,0,Math.PI*2);ctx.fill()}
-    }
+    let a=HT[2],b=HT[2],e=0;
+    if(!reduced){const u=(t%PERIOD)/PERIOD*3,seg=Math.floor(u),f=u-seg;a=HT[seq[seg]];b=HT[seq[seg+1]];e=f*f*(3-2*f)}
+    for(let i=0;i<440;i++){const cx=5+10*(i%20),cy=5+10*Math.floor(i/20),d=a[i]+(b[i]-a[i])*e;
+      const xs=side==='right'?[66+cx]:[146-cx,W-134+cx];
+      for(const x of xs){if(x<-4||x>W+4)continue;ctx.beginPath();ctx.arc(x,cy,d/2,0,6.2832);ctx.fill()}}
     if(!reduced)htRAF=requestAnimationFrame(draw);};
   htRAF=requestAnimationFrame(draw);
 }
