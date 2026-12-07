@@ -64,7 +64,7 @@ body{background:#050a18}
 .imet .l{position:absolute;top:53px;font-weight:500;font-size:12px;line-height:14px;letter-spacing:.72px;color:rgba(238,240,246,.5)}
 .imet .dv{position:absolute;left:170px;top:0;width:1px;height:80px;background:rgba(238,240,246,.1)}
 .btn.p.istart,.btn.gold{left:24px;width:342px;top:calc(742px + var(--dy));border-radius:16px;font-size:17px;padding:0 24px;background:linear-gradient(90deg,#e2b271,#c28c2c);color:#081431}
-.fluid .btn.gold{left:var(--m);right:var(--m);width:auto}
+.fluid .btn.gold,.fluid .btn.p.istart{left:var(--m);right:var(--m);width:auto}
 .ifoot{top:calc(810px + var(--dy))!important;color:rgba(var(--ink-rgb),.45)!important}
 /* entrance */
 .in{opacity:0;animation:rise .6s var(--ease) forwards;animation-delay:calc(var(--base,0ms) + var(--i,0)*55ms)}
@@ -80,7 +80,7 @@ body{background:#050a18}
 .lead:hover .ic{transform:translateX(-2px)}
 .lead .ic{width:24px;height:24px;transition:transform .25s var(--ease)}
 .hdr{top:61px;left:0;width:390px;text-align:center;font-weight:500;font-size:14px;line-height:17px;letter-spacing:1.12px;color:rgba(var(--ink-rgb),.55)}
-.lead.rnd{border-radius:20px;border:0;background:rgba(var(--ink-rgb),.06)}.lead.rnd .ic{width:20px;height:20px}
+.lead.rnd{border-radius:10px;border:0;background:rgba(var(--ink-rgb),.06)}.lead.rnd .ic{width:20px;height:20px}
 .count{top:65px;right:21px;font-size:10px;letter-spacing:.6px;color:var(--ink)}
 .prog{left:25px;top:113px;display:flex;gap:4px}
 .prog i{display:block;width:84.5px;height:3px;background:rgba(var(--ink-rgb),.12);position:relative;overflow:hidden}
@@ -400,10 +400,12 @@ let S=1,VW=390,VH=844;
 // up to 110 design px of empty space is trimmed off the top, and only if that's not enough does the design scale down
 const CROP_MAX=110;
 function fit(){const w=innerWidth,h=innerHeight;
-  if(isPhone){S=w/390;if(h/S<844-CROP_MAX)S=h/(844-CROP_MAX)}else S=Math.min(w/390,h/844);
+  // phones: real size (no zoom-to-width); only shrink if the phone is narrower than the design or too short to hold it.
+  // The canvas is exactly the device height: bottom controls sit on the bottom edge, no page scroll.
+  if(isPhone){const need=phone.classList.contains('crop')?844-CROP_MAX:844;S=Math.min(1,w/390,h/need)}else S=Math.min(w/390,h/844);
   VW=w/S;const vh=h/S,crop=isPhone&&phone.classList.contains('crop')&&vh<844?844-vh:0;
-  VH=crop?844:Math.max(vh,844);
-  document.body.style.height=(crop?h:Math.ceil(VH*S))+'px';
+  VH=crop?844:isPhone?vh:Math.max(vh,844);
+  document.body.style.height=(crop||isPhone?h:Math.ceil(VH*S))+'px';
   root.style.setProperty('--crop',crop+'px');root.style.setProperty('--cy',(-crop*S)+'px');
   root.style.setProperty('--s',S);root.style.setProperty('--dy',(VH-844)+'px');
   phone.style.width=VW+'px';phone.style.height=VH+'px';}
@@ -515,7 +517,7 @@ function welcome(){
       <p class="wct">BEST IN FULL SCREEN</p>
       <p class="wt">${fsText}</p>
       ${inFS?'':`<div class="wrow"><button class="wlink g" id="wfs">${isIOS?'Show me how':'Go full screen'}</button></div>`}
-      <p class="wdis"><b>Heads-up:</b> the screens use <b>Scale to fit</b>, so your browser may show text slightly larger or smaller than in the design.</p>
+      <p class="wdis"><b>Heads-up:</b> screens show at their real size and fill your phone’s height. On a short screen they shrink a little to fit.</p>
     </div>
     <div class="wcard in" style="--i:6">
       <p class="wct">SEE THE DESIGN</p>
@@ -781,7 +783,6 @@ function question(qi){
   const q=QS[qi],base=q.chart?(reduced?0:2350):0,top=q.chart?344:140;
   screen.innerHTML=`<div class="col fluid">
   <button class="abs lead" id="back" aria-label="Back">${LI.back}</button>
-  <p class="abs hdr">RISK PROFILE</p>
   <div class="abs prog">${[0,1,2,3].map(i=>`<i class="${i<qi?'on':''}"></i>`).join('')}</div>
   ${q.chart?chartHTML():''}
   <div class="abs qcol" style="top:${top}px">
@@ -831,7 +832,6 @@ function analysing(){
   const rows=[['GOAL',0],['HORIZON',1],['DRAWDOWN',2],['EXPERIENCE',3]].map(([k,i])=>[k,LOG_V[i][answers[i]??1]||LOG_V[i][1]]);
   screen.innerHTML=`<div class="col fluid">
   <button class="abs lead" id="close" aria-label="Close">${LI.close}</button>
-  <p class="abs hdr">RISK PROFILE</p>
   <div class="abs prog">${[0,1,2,3].map(()=>`<i class="on"></i>`).join('')}</div>
   <i class="aglow"></i>
   <div class="aldr" id="aldr">${LDR_P.map(([x,y])=>`<i style="left:${x}px;top:${y}px"></i>`).join('')}</div>
@@ -870,7 +870,6 @@ function result(){
   const leg=LT()?[['Equity','#0f9e8a',eq],['Debt','#c8457a',debt],['Gold','#b08a05',gold]]:[['Equity','#2fc4ad',eq],['Debt','#f07aa6',debt],['Gold','#f7c52b',gold]];  // mix palette kept apart from the meter colours (Figma Chart/Mix tokens)
   screen.innerHTML=`<div class="col fluid">
   <button class="abs lead rnd" id="close" aria-label="Close" style="left:24px;top:48px">${LI.close}</button>
-  <p class="abs hdr" style="top:60px">RESULT</p>
   <div class="rmeter">
     ${resultBandsSVG()}
     ${RM.map(([x,y,c],i)=>`<i class="rd" style="left:${x}px;top:${y}px;background:${RC[c]};--d:${order.indexOf(i)*18}ms"></i>`).join('')}
